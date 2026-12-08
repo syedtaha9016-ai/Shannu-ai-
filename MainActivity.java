@@ -7,12 +7,31 @@ import android.graphics.Color;
 import android.view.Gravity;
 import android.widget.*;
 import android.speech.tts.TextToSpeech;
+
+import org.json.JSONObject;
+import java.net.URL;
+import java.net.HttpURLConnection;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
+
     private LinearLayout messages;
     private EditText input;
     private TextToSpeech tts;
+    private ScrollView scroll;
+    private Button send;
+    private final ExecutorService executor =
+            Executors.newSingleThreadExecutor();
+
+    private static final String SERVER_URL =
+            "https://shannu-ai-server.onrender.com/chat";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -41,14 +60,14 @@ public class MainActivity extends Activity {
         subtitle.setGravity(Gravity.CENTER);
         root.addView(subtitle);
 
-        ScrollView scroll = new ScrollView(this);
+        scroll = new ScrollView(this);
         messages = new LinearLayout(this);
         messages.setOrientation(LinearLayout.VERTICAL);
         messages.setPadding(0, 24, 0, 12);
         scroll.addView(messages);
 
         root.addView(scroll,
-            new LinearLayout.LayoutParams(-1, 0, 1));
+                new LinearLayout.LayoutParams(-1, 0, 1));
 
         addMessage("Namaste! Main Shannu AI hoon. Aapka swagat hai!", false);
 
@@ -62,12 +81,12 @@ public class MainActivity extends Activity {
         input.setHintTextColor(Color.LTGRAY);
 
         bar.addView(input,
-            new LinearLayout.LayoutParams(0, 54, 1));
+                new LinearLayout.LayoutParams(0, 54, 1));
 
-        Button send = new Button(this);
+        send = new Button(this);
         send.setText("Send");
         bar.addView(send,
-            new LinearLayout.LayoutParams(-2, 54));
+                new LinearLayout.LayoutParams(-2, 54));
 
         root.addView(bar);
 
@@ -77,23 +96,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        send.setOnClickListener(v -> {
-            String q = input.getText().toString().trim();
-
-            if (q.isEmpty()) return;
-
-            addMessage(q, true);
-            input.setText("");
-
-            String reply =
-                "Aapka message mil gaya! Main Shannu AI ka demo version hoon. Online AI abhi connect nahi hai.";
-
-            addMessage(reply, false);
-
-            if (tts != null) {
-                tts.speak(reply, TextToSpeech.QUEUE_FLUSH, null, "reply");
-            }
-        });
+        send.setOnClickListener(v -> sendMessage());
 
         Button voice = new Button(this);
         voice.setText("Test Hindi Voice");
@@ -102,11 +105,106 @@ public class MainActivity extends Activity {
         voice.setOnClickListener(v -> {
             if (tts != null) {
                 tts.speak("Namaste, main Shannu hoon.",
-                    TextToSpeech.QUEUE_FLUSH, null, "test");
+                        TextToSpeech.QUEUE_FLUSH, null, "test");
             }
         });
 
         setContentView(root);
+    }
+
+    private void sendMessage() {
+        String question = input.getText().toString().trim();
+
+        if (question.isEmpty()) return;
+
+        addMessage(question, true);
+        input.setText("");
+
+        send.setEnabled(false);
+        addMessage("Shannu soch rahi hai...", false);
+
+        executor.execute(() -> {
+            String reply = askServer(question);
+
+            runOnUiThread(() -> {
+                int last = messages.getChildCount() - 1;
+                if (last >= 0) {
+                    messages.removeViewAt(last);
+                }
+
+                addMessage(reply, false);
+                send.setEnabled(true);
+
+                if (tts != null) {
+                    tts.speak(reply,
+                            TextToSpeech.QUEUE_FLUSH, null, "reply");
+                }
+            });
+        });
+    }
+
+    private String askServer(String question) {
+        HttpURLConnection connection = null;
+
+        try {
+            URL url = new URL(SERVER_URL);
+            connection = (HttpURLConnection) url.openConnection();
+
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(20000);
+            connection.setReadTimeout(60000);
+            connection.setDoOutput(true);
+            connection.setRequestProperty(
+                    "Content-Type", "application/json; charset=UTF-8");
+
+            JSONObject request = new JSONObject();
+            request.put("message", question);
+
+            byte[] data = request.toString()
+                    .getBytes(StandardCharsets.UTF_8);
+
+            try (OutputStream output = connection.getOutputStream()) {
+                output.write(data);
+            }
+
+            int status = connection.getResponseCode();
+
+            InputStream stream = status >= 200 && status < 300
+                    ? connection.getInputStream()
+                    : connection.getErrorStream();
+
+            if (stream == null) {
+                return "Server se jawab nahi mila. Dobara koshish karein.";
+            }
+
+            StringBuilder result = new StringBuilder();
+
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    result.append(line);
+                }
+            }
+
+            JSONObject response = new JSONObject(result.toString());
+
+            if (status >= 200 && status < 300) {
+                return response.optString(
+                        "reply", "Shannu ko jawab nahi mila.");
+            }
+
+            return response.optString(
+                    "error", "Server error. Dobara koshish karein.");
+
+        } catch (Exception e) {
+            return "Shannu server se connect nahi ho paayi. Internet check karke dobara koshish karein.";
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
     }
 
     private void addMessage(String text, boolean user) {
@@ -117,15 +215,19 @@ public class MainActivity extends Activity {
         bubble.setPadding(16, 12, 16, 12);
 
         bubble.setBackgroundColor(user
-            ? Color.rgb(85, 55, 145)
-            : Color.rgb(47, 39, 70));
+                ? Color.rgb(85, 55, 145)
+                : Color.rgb(47, 39, 70));
 
         LinearLayout.LayoutParams lp =
-            new LinearLayout.LayoutParams(-1, -2);
+                new LinearLayout.LayoutParams(-1, -2);
 
         lp.setMargins(0, 7, 0, 7);
         bubble.setLayoutParams(lp);
         messages.addView(bubble);
+
+        if (scroll != null) {
+            scroll.post(() -> scroll.fullScroll(ScrollView.FOCUS_DOWN));
+        }
     }
 
     @Override
@@ -134,6 +236,8 @@ public class MainActivity extends Activity {
             tts.stop();
             tts.shutdown();
         }
+
+        executor.shutdownNow();
         super.onDestroy();
     }
 }
