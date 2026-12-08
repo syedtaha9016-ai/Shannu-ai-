@@ -7,7 +7,6 @@ import android.graphics.Color;
 import android.view.Gravity;
 import android.view.inputmethod.EditorInfo;
 import android.widget.*;
-
 import android.speech.tts.TextToSpeech;
 
 import org.json.JSONObject;
@@ -115,6 +114,7 @@ public class MainActivity extends Activity {
                 int result = tts.setLanguage(
                         new Locale("hi", "IN")
                 );
+
                 ttsReady = result != TextToSpeech.LANG_MISSING_DATA
                         && result != TextToSpeech.LANG_NOT_SUPPORTED;
             }
@@ -184,6 +184,7 @@ public class MainActivity extends Activity {
 
         try {
             URL url = new URL(SERVER_URL);
+
             connection =
                     (HttpURLConnection) url.openConnection();
 
