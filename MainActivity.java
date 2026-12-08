@@ -9,6 +9,7 @@ import android.widget.*;
 import android.speech.tts.TextToSpeech;
 
 import org.json.JSONObject;
+
 import java.net.URL;
 import java.net.HttpURLConnection;
 import java.io.BufferedReader;
@@ -27,6 +28,7 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private ScrollView scroll;
     private Button send;
+
     private final ExecutorService executor =
             Executors.newSingleThreadExecutor();
 
@@ -61,15 +63,20 @@ public class MainActivity extends Activity {
         root.addView(subtitle);
 
         scroll = new ScrollView(this);
+
         messages = new LinearLayout(this);
         messages.setOrientation(LinearLayout.VERTICAL);
         messages.setPadding(0, 24, 0, 12);
+
         scroll.addView(messages);
 
         root.addView(scroll,
                 new LinearLayout.LayoutParams(-1, 0, 1));
 
-        addMessage("Namaste! Main Shannu AI hoon. Aapka swagat hai!", false);
+        addMessage(
+                "Namaste! Main Shannu AI hoon. Aapka swagat hai!",
+                false
+        );
 
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -84,11 +91,16 @@ public class MainActivity extends Activity {
                 new LinearLayout.LayoutParams(0, 54, 1));
 
         send = new Button(this);
-        send.setText("Send");
+        send.setText("SEND");
+
         bar.addView(send,
                 new LinearLayout.LayoutParams(-2, 54));
 
         root.addView(bar);
+
+        Button voice = new Button(this);
+        voice.setText("TEST HINDI VOICE");
+        root.addView(voice);
 
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
@@ -98,14 +110,14 @@ public class MainActivity extends Activity {
 
         send.setOnClickListener(v -> sendMessage());
 
-        Button voice = new Button(this);
-        voice.setText("Test Hindi Voice");
-        root.addView(voice);
-
         voice.setOnClickListener(v -> {
             if (tts != null) {
-                tts.speak("Namaste, main Shannu hoon.",
-                        TextToSpeech.QUEUE_FLUSH, null, "test");
+                tts.speak(
+                        "Namaste, main Shannu hoon.",
+                        TextToSpeech.QUEUE_FLUSH,
+                        null,
+                        "test"
+                );
             }
         });
 
@@ -115,7 +127,9 @@ public class MainActivity extends Activity {
     private void sendMessage() {
         String question = input.getText().toString().trim();
 
-        if (question.isEmpty()) return;
+        if (question.isEmpty()) {
+            return;
+        }
 
         addMessage(question, true);
         input.setText("");
@@ -128,6 +142,7 @@ public class MainActivity extends Activity {
 
             runOnUiThread(() -> {
                 int last = messages.getChildCount() - 1;
+
                 if (last >= 0) {
                     messages.removeViewAt(last);
                 }
@@ -136,8 +151,12 @@ public class MainActivity extends Activity {
                 send.setEnabled(true);
 
                 if (tts != null) {
-                    tts.speak(reply,
-                            TextToSpeech.QUEUE_FLUSH, null, "reply");
+                    tts.speak(
+                            reply,
+                            TextToSpeech.QUEUE_FLUSH,
+                            null,
+                            "reply"
+                    );
                 }
             });
         });
@@ -148,14 +167,18 @@ public class MainActivity extends Activity {
 
         try {
             URL url = new URL(SERVER_URL);
-            connection = (HttpURLConnection) url.openConnection();
+            connection =
+                    (HttpURLConnection) url.openConnection();
 
             connection.setRequestMethod("POST");
             connection.setConnectTimeout(20000);
             connection.setReadTimeout(60000);
             connection.setDoOutput(true);
+
             connection.setRequestProperty(
-                    "Content-Type", "application/json; charset=UTF-8");
+                    "Content-Type",
+                    "application/json; charset=UTF-8"
+            );
 
             JSONObject request = new JSONObject();
             request.put("message", question);
@@ -163,43 +186,56 @@ public class MainActivity extends Activity {
             byte[] data = request.toString()
                     .getBytes(StandardCharsets.UTF_8);
 
-            try (OutputStream output = connection.getOutputStream()) {
+            try (OutputStream output =
+                         connection.getOutputStream()) {
                 output.write(data);
             }
 
             int status = connection.getResponseCode();
 
-            InputStream stream = status >= 200 && status < 300
+            InputStream stream =
+                    (status >= 200 && status < 300)
                     ? connection.getInputStream()
                     : connection.getErrorStream();
 
             if (stream == null) {
-                return "Server se jawab nahi mila. Dobara koshish karein.";
+                return "Server se jawab nahi mila.";
             }
 
             StringBuilder result = new StringBuilder();
 
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+            try (BufferedReader reader =
+                         new BufferedReader(
+                                 new InputStreamReader(
+                                         stream,
+                                         StandardCharsets.UTF_8
+                                 ))) {
 
                 String line;
+
                 while ((line = reader.readLine()) != null) {
                     result.append(line);
                 }
             }
 
-            JSONObject response = new JSONObject(result.toString());
+            JSONObject response =
+                    new JSONObject(result.toString());
 
             if (status >= 200 && status < 300) {
                 return response.optString(
-                        "reply", "Shannu ko jawab nahi mila.");
+                        "reply",
+                        "Shannu ko jawab nahi mila."
+                );
             }
 
             return response.optString(
-                    "error", "Server error. Dobara koshish karein.");
+                    "error",
+                    "Server error. Dobara koshish karein."
+            );
 
         } catch (Exception e) {
             return "Shannu server se connect nahi ho paayi. Internet check karke dobara koshish karein.";
+
         } finally {
             if (connection != null) {
                 connection.disconnect();
@@ -209,24 +245,30 @@ public class MainActivity extends Activity {
 
     private void addMessage(String text, boolean user) {
         TextView bubble = new TextView(this);
+
         bubble.setText(text);
         bubble.setTextSize(16);
         bubble.setTextColor(Color.WHITE);
         bubble.setPadding(16, 12, 16, 12);
 
-        bubble.setBackgroundColor(user
+        bubble.setBackgroundColor(
+                user
                 ? Color.rgb(85, 55, 145)
-                : Color.rgb(47, 39, 70));
+                : Color.rgb(47, 39, 70)
+        );
 
         LinearLayout.LayoutParams lp =
                 new LinearLayout.LayoutParams(-1, -2);
 
         lp.setMargins(0, 7, 0, 7);
         bubble.setLayoutParams(lp);
+
         messages.addView(bubble);
 
         if (scroll != null) {
-            scroll.post(() -> scroll.fullScroll(ScrollView.FOCUS_DOWN));
+            scroll.post(() ->
+                    scroll.fullScroll(ScrollView.FOCUS_DOWN)
+            );
         }
     }
 
