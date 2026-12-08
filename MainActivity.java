@@ -5,7 +5,9 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.view.Gravity;
+import android.view.inputmethod.EditorInfo;
 import android.widget.*;
+
 import android.speech.tts.TextToSpeech;
 
 import org.json.JSONObject;
@@ -28,6 +30,9 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private ScrollView scroll;
     private Button send;
+    private TextView thinkingMessage;
+
+    private boolean ttsReady = false;
 
     private final ExecutorService executor =
             Executors.newSingleThreadExecutor();
@@ -86,6 +91,7 @@ public class MainActivity extends Activity {
         input.setHint("Apna message likhiye...");
         input.setTextColor(Color.WHITE);
         input.setHintTextColor(Color.LTGRAY);
+        input.setImeOptions(EditorInfo.IME_ACTION_SEND);
 
         bar.addView(input,
                 new LinearLayout.LayoutParams(0, 54, 1));
@@ -102,26 +108,42 @@ public class MainActivity extends Activity {
         voice.setText("TEST HINDI VOICE");
         root.addView(voice);
 
+        setContentView(root);
+
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
-                tts.setLanguage(new Locale("hi", "IN"));
+                int result = tts.setLanguage(
+                        new Locale("hi", "IN")
+                );
+                ttsReady = result != TextToSpeech.LANG_MISSING_DATA
+                        && result != TextToSpeech.LANG_NOT_SUPPORTED;
             }
         });
 
         send.setOnClickListener(v -> sendMessage());
 
-        voice.setOnClickListener(v -> {
-            if (tts != null) {
-                tts.speak(
-                        "Namaste, main Shannu hoon.",
-                        TextToSpeech.QUEUE_FLUSH,
-                        null,
-                        "test"
-                );
+        input.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEND) {
+                sendMessage();
+                return true;
             }
+            return false;
         });
 
-        setContentView(root);
+        voice.setOnClickListener(v -> {
+            speak("Namaste, main Shannu hoon.");
+        });
+    }
+
+    private void speak(String text) {
+        if (tts != null && ttsReady) {
+            tts.speak(
+                    text,
+                    TextToSpeech.QUEUE_FLUSH,
+                    null,
+                    "shannu_voice"
+            );
+        }
     }
 
     private void sendMessage() {
@@ -135,29 +157,24 @@ public class MainActivity extends Activity {
         input.setText("");
 
         send.setEnabled(false);
-        addMessage("Shannu soch rahi hai...", false);
+
+        thinkingMessage = addMessage(
+                "Shannu soch rahi hai...",
+                false
+        );
 
         executor.execute(() -> {
             String reply = askServer(question);
 
             runOnUiThread(() -> {
-                int last = messages.getChildCount() - 1;
-
-                if (last >= 0) {
-                    messages.removeViewAt(last);
+                if (thinkingMessage != null) {
+                    messages.removeView(thinkingMessage);
+                    thinkingMessage = null;
                 }
 
                 addMessage(reply, false);
                 send.setEnabled(true);
-
-                if (tts != null) {
-                    tts.speak(
-                            reply,
-                            TextToSpeech.QUEUE_FLUSH,
-                            null,
-                            "reply"
-                    );
-                }
+                speak(reply);
             });
         });
     }
@@ -243,7 +260,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void addMessage(String text, boolean user) {
+    private TextView addMessage(String text, boolean user) {
         TextView bubble = new TextView(this);
 
         bubble.setText(text);
@@ -270,6 +287,8 @@ public class MainActivity extends Activity {
                     scroll.fullScroll(ScrollView.FOCUS_DOWN)
             );
         }
+
+        return bubble;
     }
 
     @Override
