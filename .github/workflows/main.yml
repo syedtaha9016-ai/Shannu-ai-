@@ -33,28 +33,42 @@ jobs:
         run: |
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
-      - name: Extract Android project
+      - name: Find and extract Android project
         run: |
-          ZIP_FILE=$(find . -maxdepth 1 -name 'ShannuAl-Complete-Android-Project*.zip' | head -n 1)
+          ZIP_FILE=$(find . -type f -iname '*.zip' | head -n 1)
+
           if [ -z "$ZIP_FILE" ]; then
             echo "Project ZIP not found"
             exit 1
           fi
+
+          echo "Found project: $ZIP_FILE"
           mkdir -p project
           unzip -o "$ZIP_FILE" -d project
 
+      - name: Find Android project folder
+        run: |
+          PROJECT_DIR=$(find project -name settings.gradle -printf '%h\n' | head -n 1)
+
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Android project folder not found"
+            exit 1
+          fi
+
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
       - name: Update MainActivity
         run: |
-          mkdir -p project/app/src/main/java/com/shannu/ai
-          cp MainActivity.java project/app/src/main/java/com/shannu/ai/MainActivity.java
+          mkdir -p "$PROJECT_DIR/app/src/main/java/com/shannu/ai"
+          cp MainActivity.java "$PROJECT_DIR/app/src/main/java/com/shannu/ai/MainActivity.java"
 
       - name: Build APK
-        run: gradle -p project --no-daemon assembleDebug
+        run: gradle -p "$PROJECT_DIR" --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ShannuAI-debug-apk
-          path: project/app/build/outputs/apk/debug/*.apk
+          path: project/**/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
