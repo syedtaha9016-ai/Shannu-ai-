@@ -35,6 +35,9 @@ jobs:
 
       - name: Find and extract Android project
         run: |
+          echo "ZIP files found:"
+          find . -maxdepth 1 -type f -iname '*.zip' -print
+
           ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
 
           if [ -z "$ZIP_FILE" ]; then
@@ -42,11 +45,16 @@ jobs:
             exit 1
           fi
 
+          echo "Selected ZIP: $ZIP_FILE"
+
           mkdir -p project
           unzip -o "$ZIP_FILE" -d project
 
       - name: Find Android project folder
         run: |
+          echo "Settings files found:"
+          find project -name settings.gradle -print
+
           PROJECT_DIR=$(find project -name settings.gradle -printf '%h\n' | head -n 1)
 
           if [ -z "$PROJECT_DIR" ]; then
@@ -54,6 +62,7 @@ jobs:
             exit 1
           fi
 
+          echo "Selected project: $PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Replace old MainActivity
@@ -71,14 +80,22 @@ jobs:
 
           echo "Checking new chat code:"
           grep -n "Apna message likhiye" "$PROJECT_DIR/app/src/main/java/com/shannu/ai/MainActivity.java"
+          grep -n 'title.setText' "$PROJECT_DIR/app/src/main/java/com/shannu/ai/MainActivity.java"
+
+          echo "All MainActivity files:"
+          find "$PROJECT_DIR" -name MainActivity.java -print
 
       - name: Build APK
-        run: gradle -p "$PROJECT_DIR" --no-daemon assembleDebug
+        run: |
+          gradle -p "$PROJECT_DIR" --no-daemon assembleDebug
+
+          echo "APK files created:"
+          find "$PROJECT_DIR" -path '*/build/outputs/apk/debug/*.apk' -type f -printf '%p %s bytes\n'
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ShannuAI-debug-apk
-          path: project/**/app/build/outputs/apk/debug/*.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
