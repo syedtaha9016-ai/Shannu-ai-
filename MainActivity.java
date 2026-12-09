@@ -30,7 +30,6 @@ public class MainActivity extends Activity {
     private ScrollView scroll;
     private Button send;
     private TextView thinkingMessage;
-
     private boolean ttsReady = false;
 
     private final ExecutorService executor =
@@ -73,7 +72,6 @@ public class MainActivity extends Activity {
         messages.setPadding(0, 24, 0, 12);
 
         scroll.addView(messages);
-
         root.addView(scroll,
                 new LinearLayout.LayoutParams(-1, 0, 1));
 
@@ -115,7 +113,8 @@ public class MainActivity extends Activity {
                         new Locale("hi", "IN")
                 );
 
-                ttsReady = result != TextToSpeech.LANG_MISSING_DATA
+                ttsReady =
+                        result != TextToSpeech.LANG_MISSING_DATA
                         && result != TextToSpeech.LANG_NOT_SUPPORTED;
             }
         });
@@ -130,9 +129,9 @@ public class MainActivity extends Activity {
             return false;
         });
 
-        voice.setOnClickListener(v -> {
-            speak("Namaste, main Shannu hoon.");
-        });
+        voice.setOnClickListener(v ->
+                speak("Namaste, main Shannu hoon.")
+        );
     }
 
     private void speak(String text) {
@@ -155,7 +154,6 @@ public class MainActivity extends Activity {
 
         addMessage(question, true);
         input.setText("");
-
         send.setEnabled(false);
 
         thinkingMessage = addMessage(
@@ -185,9 +183,7 @@ public class MainActivity extends Activity {
         try {
             URL url = new URL(SERVER_URL);
 
-            connection =
-                    (HttpURLConnection) url.openConnection();
-
+            connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("POST");
             connection.setConnectTimeout(20000);
             connection.setReadTimeout(60000);
@@ -204,8 +200,7 @@ public class MainActivity extends Activity {
             byte[] data = request.toString()
                     .getBytes(StandardCharsets.UTF_8);
 
-            try (OutputStream output =
-                         connection.getOutputStream()) {
+            try (OutputStream output = connection.getOutputStream()) {
                 output.write(data);
             }
 
@@ -222,12 +217,11 @@ public class MainActivity extends Activity {
 
             StringBuilder result = new StringBuilder();
 
-            try (BufferedReader reader =
-                         new BufferedReader(
-                                 new InputStreamReader(
-                                         stream,
-                                         StandardCharsets.UTF_8
-                                 ))) {
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(
+                            stream,
+                            StandardCharsets.UTF_8
+                    ))) {
 
                 String line;
 
