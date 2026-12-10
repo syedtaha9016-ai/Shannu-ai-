@@ -1,5 +1,5 @@
 
-name: Build Shannu AI APK
+name: Build Shannu AI 3D Avatar APK
 
 on:
   workflow_dispatch:
@@ -33,69 +33,44 @@ jobs:
         run: |
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
-      - name: Find and extract Android project
+      - name: Find and extract 3D project ZIP
         run: |
-          echo "ZIP files found:"
-          find . -maxdepth 1 -type f -iname '*.zip' -print
-
-          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*updated*3d*avatar*.zip' | head -n 1)
 
           if [ -z "$ZIP_FILE" ]; then
-            echo "Project ZIP not found"
+            echo "3D Avatar ZIP not found"
+            find . -maxdepth 1 -type f
             exit 1
           fi
 
-          echo "Selected ZIP: $ZIP_FILE"
-
+          echo "Using ZIP: $ZIP_FILE"
           mkdir -p project
           unzip -o "$ZIP_FILE" -d project
 
-      - name: Find Android project folder
+      - name: Find Android project
         run: |
-          echo "Settings files found:"
-          find project -name settings.gradle -print
-
           PROJECT_DIR=$(find project -name settings.gradle -printf '%h\n' | head -n 1)
 
           if [ -z "$PROJECT_DIR" ]; then
-            echo "Android project folder not found"
+            echo "Android project not found"
             exit 1
           fi
 
-          echo "Selected project: $PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Using project: $PROJECT_DIR"
 
-      - name: Replace old MainActivity
+      - name: Check 3D avatar files
         run: |
-          if [ ! -f MainActivity.java ]; then
-            echo "New MainActivity.java not found"
-            exit 1
-          fi
-
-          find "$PROJECT_DIR/app/src/main" -name MainActivity.java -delete
-
-          mkdir -p "$PROJECT_DIR/app/src/main/java/com/shannu/ai"
-
-          cp MainActivity.java "$PROJECT_DIR/app/src/main/java/com/shannu/ai/MainActivity.java"
-
-          echo "Checking new chat code:"
-          grep -n "Apna message likhiye" "$PROJECT_DIR/app/src/main/java/com/shannu/ai/MainActivity.java"
-          grep -n 'title.setText' "$PROJECT_DIR/app/src/main/java/com/shannu/ai/MainActivity.java"
-
-          echo "All MainActivity files:"
-          find "$PROJECT_DIR" -name MainActivity.java -print
+          test -f "$PROJECT_DIR/app/src/main/assets/avatar.html"
+          test -f "$PROJECT_DIR/app/src/main/java/com/shannu/ai/MainActivity.java"
 
       - name: Build APK
-        run: |
-          gradle -p "$PROJECT_DIR" --no-daemon assembleDebug
-
-          echo "APK files created:"
-          find "$PROJECT_DIR" -path '*/build/outputs/apk/debug/*.apk' -type f -printf '%p %s bytes\n'
+        run: gradle -p "$PROJECT_DIR" --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ShannuAI-debug-apk
+          name: ShannuAI-3D-Avatar-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
