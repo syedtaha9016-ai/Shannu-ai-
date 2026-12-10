@@ -1,4 +1,5 @@
-name: Build Shannu AI 3D Avatar APK
+
+name: Build Shannu AI Full Body APK
 
 on:
   workflow_dispatch:
@@ -31,9 +32,9 @@ jobs:
       - name: Install Android SDK
         run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
-      - name: Extract FINAL project ZIP
+      - name: Extract FULL BODY project ZIP
         run: |
-          ZIP_FILE="ShannuAI-3D-Avatar-FINAL.zip"
+          ZIP_FILE="ShannuAI-FULL-BODY-FIXED.zip"
           test -f "$ZIP_FILE"
           unzip -t "$ZIP_FILE"
           mkdir -p project
@@ -53,7 +54,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ShannuAI-3D-Avatar-FINAL-APK
+          name: ShannuAI-FULL-BODY-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
