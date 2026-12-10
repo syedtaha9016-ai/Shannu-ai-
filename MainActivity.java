@@ -238,7 +238,7 @@ public class MainActivity extends Activity {
                     : connection.getErrorStream();
 
             if (stream == null) {
-                return "Server se jawab nahi mila.";
+                return "Server se jawab nahi mila. HTTP: " + status;
             }
 
             StringBuilder result = new StringBuilder();
@@ -268,11 +268,14 @@ public class MainActivity extends Activity {
 
             return response.optString(
                     "error",
-                    "Server error. Dobara koshish karein."
+                    "Server error. HTTP: " + status
             );
 
         } catch (Exception e) {
-            return "Shannu server se connect nahi ho paayi. Internet check karke dobara koshish karein.";
+            return "Connection Error: "
+                    + e.getClass().getSimpleName()
+                    + " - "
+                    + e.getMessage();
 
         } finally {
             if (connection != null) {
