@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.view.Gravity;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.*;
 import android.speech.tts.TextToSpeech;
@@ -47,7 +48,7 @@ public class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(22, 26, 22, 16);
+        root.setPadding(16, 16, 16, 12);
         root.setBackgroundColor(Color.rgb(18, 15, 32));
 
         TextView title = new TextView(this);
@@ -55,7 +56,7 @@ public class MainActivity extends Activity {
         title.setTextColor(Color.WHITE);
         title.setTextSize(27);
         title.setGravity(Gravity.CENTER);
-        title.setPadding(0, 20, 0, 8);
+        title.setPadding(0, 16, 0, 8);
         root.addView(title);
 
         TextView subtitle = new TextView(this);
@@ -66,14 +67,20 @@ public class MainActivity extends Activity {
         root.addView(subtitle);
 
         scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
 
         messages = new LinearLayout(this);
         messages.setOrientation(LinearLayout.VERTICAL);
-        messages.setPadding(0, 24, 0, 12);
+        messages.setPadding(0, 20, 0, 12);
 
         scroll.addView(messages);
+
         root.addView(scroll,
-                new LinearLayout.LayoutParams(-1, 0, 1));
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        0,
+                        1
+                ));
 
         addMessage(
                 "Namaste! Main Shannu AI hoon. Aapka swagat hai!",
@@ -82,28 +89,47 @@ public class MainActivity extends Activity {
 
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
 
         input = new EditText(this);
         input.setSingleLine(true);
         input.setHint("Apna message likhiye...");
         input.setTextColor(Color.WHITE);
         input.setHintTextColor(Color.LTGRAY);
+        input.setTextSize(16);
         input.setImeOptions(EditorInfo.IME_ACTION_SEND);
+        input.setPadding(10, 5, 10, 5);
 
         bar.addView(input,
-                new LinearLayout.LayoutParams(0, 54, 1));
+                new LinearLayout.LayoutParams(
+                        0,
+                        55,
+                        1
+                ));
 
         send = new Button(this);
         send.setText("SEND");
 
         bar.addView(send,
-                new LinearLayout.LayoutParams(-2, 54));
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        55
+                ));
 
         root.addView(bar);
 
         Button voice = new Button(this);
         voice.setText("TEST HINDI VOICE");
-        root.addView(voice);
+
+        root.addView(voice,
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                ));
 
         setContentView(root);
 
@@ -270,7 +296,10 @@ public class MainActivity extends Activity {
         );
 
         LinearLayout.LayoutParams lp =
-                new LinearLayout.LayoutParams(-1, -2);
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
 
         lp.setMargins(0, 7, 0, 7);
         bubble.setLayoutParams(lp);
