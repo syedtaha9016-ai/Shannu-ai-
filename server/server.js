@@ -1,8 +1,12 @@
+
 import express from "express";
 import OpenAI from "openai";
 import rateLimit from "express-rate-limit";
 
 const app = express();
+
+// Render proxy setting
+app.set("trust proxy", 1);
 
 app.use(express.json({ limit: "10kb" }));
 
