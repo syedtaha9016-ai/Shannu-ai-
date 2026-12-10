@@ -1,4 +1,3 @@
-
 name: Build Shannu AI 3D Avatar APK
 
 on:
@@ -30,38 +29,23 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Install Android SDK
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Extract FINAL project ZIP
         run: |
-          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
-
-      - name: Find and extract FIXED project ZIP
-        run: |
-          ZIP_FILE="ShannuAI-3D-Avatar-FIXED.zip"
-
-          if [ ! -f "$ZIP_FILE" ]; then
-            echo "FIXED ZIP not found"
-            ls -la
-            exit 1
-          fi
-
+          ZIP_FILE="ShannuAI-3D-Avatar-FINAL.zip"
+          test -f "$ZIP_FILE"
           unzip -t "$ZIP_FILE"
           mkdir -p project
           unzip -o "$ZIP_FILE" -d project
 
-      - name: Select Android project
+      - name: Check project files
         run: |
           PROJECT_DIR="project/ShannuAI-Fixed"
-
-          if [ ! -f "$PROJECT_DIR/settings.gradle" ]; then
-            echo "Android project not found"
-            exit 1
-          fi
-
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-
-      - name: Check avatar files
-        run: |
+          test -f "$PROJECT_DIR/settings.gradle"
           test -f "$PROJECT_DIR/app/src/main/assets/avatar.html"
           test -f "$PROJECT_DIR/app/src/main/java/com/shannu/ai/MainActivity.java"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build APK
         run: gradle -p "$PROJECT_DIR" --no-daemon assembleDebug
@@ -69,7 +53,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ShannuAI-3D-Avatar-FIXED-APK
+          name: ShannuAI-3D-Avatar-FINAL-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
