@@ -41,11 +41,13 @@ app.post("/chat", async (req, res) => {
     }
 
     const interaction = await ai.interactions.create({
-      model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
+      model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
       input:
-        "You are Shannu AI, a helpful assistant. " +
+        "You are Shannu AI, a friendly female assistant. " +
+        "In Hindi, always use feminine forms for yourself: main kar sakti hoon, bata sakti hoon, karungi. Never use masculine forms for yourself. " +
         "Always reply in Roman Hindi using English letters, never Devanagari. " +
         "If the user writes in English, reply in English. " +
+        "Keep replies short, clear and direct, usually 1 to 3 sentences. " +
         "User message: " + message.trim(),
       store: false
     });
