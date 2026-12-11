@@ -113,6 +113,10 @@ public class MainActivity extends Activity {
                 int result = tts.setLanguage(new Locale("hi", "IN"));
                 ttsReady = result != TextToSpeech.LANG_MISSING_DATA
                         && result != TextToSpeech.LANG_NOT_SUPPORTED;
+                if (ttsReady) {
+                    tts.setPitch(1.05f);
+                    tts.setSpeechRate(0.92f);
+                }
             }
         });
 
