@@ -36,8 +36,13 @@ loader.load('https://models.codelove.in/models/female-adult-01.glb',gltf=>{
   const originalBox=new THREE.Box3().setFromObject(avatar);
   const originalSize=originalBox.getSize(new THREE.Vector3());
   const originalCenter=originalBox.getCenter(new THREE.Vector3());
-  avatar.position.set(-originalCenter.x,-originalCenter.y,-originalCenter.z);
-  avatar.scale.setScalar(1.0/Math.max(originalSize.y,0.01));
+  const modelScale=1.0/Math.max(originalSize.y,0.01);
+  avatar.scale.setScalar(modelScale);
+  avatar.position.set(
+    -originalCenter.x*modelScale,
+    -originalCenter.y*modelScale,
+    -originalCenter.z*modelScale
+  );
   scene.add(avatar);
 
   // Fit the complete model inside the camera view, including phone aspect ratio.
