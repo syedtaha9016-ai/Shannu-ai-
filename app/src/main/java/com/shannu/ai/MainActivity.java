@@ -1,0 +1,263 @@
+package com.shannu.ai;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.graphics.Color;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.webkit.WebView;
+import android.webkit.WebSettings;
+import android.webkit.JavascriptInterface;
+import android.view.inputmethod.EditorInfo;
+import android.widget.*;
+import android.speech.tts.TextToSpeech;
+
+import org.json.JSONObject;
+
+import java.net.URL;
+import java.net.HttpURLConnection;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class MainActivity extends Activity {
+
+    private LinearLayout messages;
+    private EditText input;
+    private TextToSpeech tts;
+    private ScrollView scroll;
+    private Button send;
+    private TextView thinkingMessage;
+    private WebView avatarView;
+    private boolean ttsReady = false;
+
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private static final String SERVER_URL = "https://shannu-ai-server.onrender.com/chat";
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(Color.rgb(20, 16, 38));
+        getWindow().setNavigationBarColor(Color.BLACK);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(16, 16, 16, 12);
+        root.setBackgroundColor(Color.rgb(18, 15, 32));
+
+        TextView title = new TextView(this);
+        title.setText("✦ SHANNU AI");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(27);
+        title.setGravity(Gravity.CENTER);
+        title.setPadding(0, 16, 0, 8);
+        root.addView(title);
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("Your Hindi AI Assistant");
+        subtitle.setTextColor(Color.rgb(190, 175, 235));
+        subtitle.setTextSize(15);
+        subtitle.setGravity(Gravity.CENTER);
+        root.addView(subtitle);
+
+        avatarView = new WebView(this);
+        avatarView.setBackgroundColor(Color.rgb(18, 15, 32));
+        WebSettings webSettings = avatarView.getSettings();
+        webSettings.setJavaScriptEnabled(true);
+        webSettings.setDomStorageEnabled(true);
+        webSettings.setAllowFileAccess(true);
+        webSettings.setAllowContentAccess(true);
+        avatarView.setWebChromeClient(new android.webkit.WebChromeClient());
+        avatarView.addJavascriptInterface(new AvatarBridge(), "ShannuBridge");
+        root.addView(avatarView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(330)));
+        avatarView.loadUrl("file:///android_asset/avatar.html");
+
+        scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        messages = new LinearLayout(this);
+        messages.setOrientation(LinearLayout.VERTICAL);
+        messages.setPadding(0, 20, 0, 12);
+        scroll.addView(messages);
+        root.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+
+        addMessage("Namaste! Main Shannu AI hoon. Aapka swagat hai!", false);
+
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        input = new EditText(this);
+        input.setSingleLine(true);
+        input.setHint("Apna message likhiye...");
+        input.setTextColor(Color.WHITE);
+        input.setHintTextColor(Color.LTGRAY);
+        input.setTextSize(16);
+        input.setImeOptions(EditorInfo.IME_ACTION_SEND);
+        input.setPadding(10, 5, 10, 5);
+        bar.addView(input, new LinearLayout.LayoutParams(0, 55, 1));
+
+        send = new Button(this);
+        send.setText("SEND");
+        bar.addView(send, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, 55));
+        root.addView(bar);
+
+        Button voice = new Button(this);
+        voice.setText("TEST HINDI VOICE");
+        root.addView(voice, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        setContentView(root);
+
+        tts = new TextToSpeech(this, status -> {
+            if (status == TextToSpeech.SUCCESS) {
+                int result = tts.setLanguage(new Locale("hi", "IN"));
+                ttsReady = result != TextToSpeech.LANG_MISSING_DATA
+                        && result != TextToSpeech.LANG_NOT_SUPPORTED;
+            }
+        });
+
+        send.setOnClickListener(v -> sendMessage());
+        input.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEND) {
+                sendMessage();
+                return true;
+            }
+            return false;
+        });
+        voice.setOnClickListener(v -> speak("Namaste, main Shannu hoon."));
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private class AvatarBridge {
+        @JavascriptInterface
+        public void avatarReady() { }
+    }
+
+    private void speak(String text) {
+        if (avatarView != null) {
+            avatarView.post(() -> avatarView.evaluateJavascript("window.setTalking(true)", null));
+        }
+        if (tts != null && ttsReady) {
+            if (android.os.Build.VERSION.SDK_INT >= 15) {
+                tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+                    @Override public void onStart(String utteranceId) { }
+                    @Override public void onDone(String utteranceId) { stopAvatarTalking(); }
+                    @Override public void onError(String utteranceId) { stopAvatarTalking(); }
+                });
+            }
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "shannu_voice");
+        } else {
+            stopAvatarTalking();
+        }
+    }
+
+    private void stopAvatarTalking() {
+        if (avatarView != null) {
+            avatarView.post(() -> avatarView.evaluateJavascript("window.setTalking(false)", null));
+        }
+    }
+
+    private void sendMessage() {
+        String question = input.getText().toString().trim();
+        if (question.isEmpty()) return;
+        addMessage(question, true);
+        input.setText("");
+        send.setEnabled(false);
+        thinkingMessage = addMessage("Shannu soch rahi hai...", false);
+
+        executor.execute(() -> {
+            String reply = askServer(question);
+            runOnUiThread(() -> {
+                if (thinkingMessage != null) {
+                    messages.removeView(thinkingMessage);
+                    thinkingMessage = null;
+                }
+                addMessage(reply, false);
+                send.setEnabled(true);
+                speak(reply);
+            });
+        });
+    }
+
+    private String askServer(String question) {
+        HttpURLConnection connection = null;
+        try {
+            URL url = new URL(SERVER_URL);
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(20000);
+            connection.setReadTimeout(60000);
+            connection.setDoOutput(true);
+            connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+
+            JSONObject request = new JSONObject();
+            request.put("message", question);
+            byte[] data = request.toString().getBytes(StandardCharsets.UTF_8);
+            try (OutputStream output = connection.getOutputStream()) {
+                output.write(data);
+            }
+
+            int status = connection.getResponseCode();
+            InputStream stream = (status >= 200 && status < 300)
+                    ? connection.getInputStream() : connection.getErrorStream();
+            if (stream == null) return "Server se jawab nahi mila. HTTP: " + status;
+
+            StringBuilder result = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) result.append(line);
+            }
+
+            JSONObject response = new JSONObject(result.toString());
+            if (status >= 200 && status < 300) {
+                return response.optString("reply", "Shannu ko jawab nahi mila.");
+            }
+            return response.optString("error", "Server error. HTTP: " + status);
+
+        } catch (Exception e) {
+            return "Connection Error: " + e.getClass().getSimpleName() + " - " + e.getMessage();
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
+    private TextView addMessage(String text, boolean user) {
+        TextView bubble = new TextView(this);
+        bubble.setText(text);
+        bubble.setTextSize(16);
+        bubble.setTextColor(Color.WHITE);
+        bubble.setPadding(16, 12, 16, 12);
+        bubble.setBackgroundColor(user ? Color.rgb(85, 55, 145) : Color.rgb(47, 39, 70));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, 7, 0, 7);
+        bubble.setLayoutParams(lp);
+        messages.addView(bubble);
+        if (scroll != null) scroll.post(() -> scroll.fullScroll(ScrollView.FOCUS_DOWN));
+        return bubble;
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (avatarView != null) {
+            avatarView.destroy();
+            avatarView = null;
+        }
+        if (tts != null) {
+            tts.stop();
+            tts.shutdown();
+        }
+        executor.shutdownNow();
+        super.onDestroy();
+    }
+}
