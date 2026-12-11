@@ -1,13 +1,10 @@
-
 import express from "express";
-import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 import rateLimit from "express-rate-limit";
 
 const app = express();
 
-// Render proxy setting
 app.set("trust proxy", 1);
-
 app.use(express.json({ limit: "10kb" }));
 
 app.use("/chat", rateLimit({
@@ -15,8 +12,8 @@ app.use("/chat", rateLimit({
   limit: 10
 }));
 
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY
 });
 
 app.get("/", (req, res) => {
@@ -37,20 +34,30 @@ app.post("/chat", async (req, res) => {
       });
     }
 
-    const response = await client.responses.create({
-      model: process.env.OPENAI_MODEL,
-      instructions:
+    if (!process.env.GEMINI_API_KEY) {
+      return res.status(503).json({
+        error: "Gemini API key is not configured."
+      });
+    }
+
+    const interaction = await ai.interactions.create({
+      model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
+      input:
         "You are Shannu AI, a helpful assistant. " +
-        "Reply naturally in Hindi or the language used by the user.",
-      input: message.trim()
+        "Reply naturally in Hindi or the language used by the user. " +
+        "User message: " + message.trim(),
+      store: false
     });
 
-    res.json({
-      reply: response.output_text
-    });
+    const reply = interaction.output_text;
 
+    if (!reply) {
+      throw new Error("Empty Gemini response");
+    }
+
+    res.json({ reply });
   } catch (error) {
-    console.error("Shannu server error:", error.message);
+    console.error("Shannu Gemini error:", error.message);
     res.status(500).json({
       error: "Shannu AI could not answer right now."
     });

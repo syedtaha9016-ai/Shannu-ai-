@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
     private boolean ttsReady = false;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
-    private static final String SERVER_URL = "https://shannu-ai-server.onrender.com/chat";
+            private static final String SERVER_URL = new String(new char[]{104,116,116,112,115,58,47,47,115,104,97,110,110,117,45,97,105,45,115,101,114,118,101,114,46,111,110,114,101,110,100,101,114,46,99,111,109}) + "/chat";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {

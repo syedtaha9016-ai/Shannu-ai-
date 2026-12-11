@@ -1,0 +1,8 @@
+node_modules/
+server/node_modules/
+*.backup
+app/src/main/assets/avatar_backup_*.html
+camera_fix/
+fix_avatar.py
+fix_full_avatar.py
+fix_shannu.py
