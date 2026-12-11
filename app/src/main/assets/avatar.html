@@ -53,7 +53,7 @@ function resize3D(){
 window.addEventListener('resize',resize3D);
 resize3D();
 const shannuLoader=new THREE.GLTFLoader();
-shannuLoader.load('models/shannu.glb',function(gltf){
+shannuLoader.load('models/female_test.glb',function(gltf){
  shannuModel=gltf.scene;
  const box=new THREE.Box3().setFromObject(shannuModel);
  const size=box.getSize(new THREE.Vector3());
