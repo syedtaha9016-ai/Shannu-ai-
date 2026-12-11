@@ -44,7 +44,8 @@ app.post("/chat", async (req, res) => {
       model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
       input:
         "You are Shannu AI, a helpful assistant. " +
-        "Reply naturally in Hindi or the language used by the user. " +
+        "Always reply in Roman Hindi using English letters, never Devanagari. " +
+        "If the user writes in English, reply in English. " +
         "User message: " + message.trim(),
       store: false
     });
