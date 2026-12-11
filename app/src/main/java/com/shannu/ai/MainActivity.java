@@ -57,8 +57,15 @@ public class MainActivity extends Activity {
         webSettings.setJavaScriptEnabled(true);
         webSettings.setDomStorageEnabled(true);
         webSettings.setAllowFileAccess(true);
+        webSettings.setAllowFileAccessFromFileURLs(true);
         webSettings.setAllowContentAccess(true);
-        avatarView.setWebChromeClient(new android.webkit.WebChromeClient());
+        avatarView.setWebChromeClient(new android.webkit.WebChromeClient() {
+    @Override
+    public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
+        android.util.Log.e("SHANNU_WEB", message.message() + " Line: " + message.lineNumber());
+        return true;
+    }
+});
         avatarView.addJavascriptInterface(new AvatarBridge(), "ShannuBridge");
         LinearLayout.LayoutParams avatarParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 6f);
