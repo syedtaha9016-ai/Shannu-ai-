@@ -188,8 +188,8 @@ public class MainActivity extends Activity {
             URL url = new URL(SERVER_URL);
             connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("POST");
-            connection.setConnectTimeout(20000);
-            connection.setReadTimeout(60000);
+            connection.setConnectTimeout(60000);
+            connection.setReadTimeout(120000);
             connection.setDoOutput(true);
             connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
 
