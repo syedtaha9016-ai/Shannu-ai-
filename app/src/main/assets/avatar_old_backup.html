@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Shannu AI Avatar</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#100d1c;font-family:Arial,sans-serif}
+#stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}
+#brand{position:absolute;top:12px;left:0;right:0;text-align:center;color:#fff;font-size:clamp(20px,5vw,30px);font-weight:700;letter-spacing:2px;text-shadow:0 0 14px #9b58ff;pointer-events:none}
+#subtitle{display:block;color:#cdb9ff;font-size:13px;font-weight:400;letter-spacing:0;margin-top:4px}
+#dressPanel{position:absolute;left:10px;right:10px;bottom:12px;padding:10px;border:1px solid #8054c8;border-radius:18px;background:rgba(22,15,42,.88);backdrop-filter:blur(8px);color:white}
+#dressTitle{font-size:13px;color:#d8c5ff;margin:0 0 8px 3px}
+#choices{display:flex;gap:8px}
+button{flex:1;min-width:0;border:1px solid #8f65d5;border-radius:12px;background:#30204f;color:white;padding:10px 4px;font-size:12px;font-weight:600}
+button.active{background:linear-gradient(135deg,#7040b4,#b04eaa);border-color:#f0caff;box-shadow:0 0 12px #8b4be5}
+#spinBtn{width:100%;margin-top:8px;background:linear-gradient(135deg,#55318c,#9a4ac1);font-size:13px;padding:11px}
+#hint{font-size:10px;color:#bba9d9;text-align:center;margin-top:7px}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="brand">✦ SHANNU AI<span id="subtitle">Your All-in-One AI Assistant</span></div>
+<div id="dressPanel">
+  <div id="dressTitle">CHOOSE COUNTRY DRESS</div>
+  <div id="choices">
+    <button class="active" data-dress="indian">Indian</button>
+    <button data-dress="african">African</button>
+    <button data-dress="russian">Russian</button>
+  </div>
+  <button id="spinBtn" type="button">GHUMO 360° · SHOW ALL SIDES</button>
+  <div id="hint">Face and hairstyle stay the same. Use the button to view front, sides and back.</div>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+const stage=document.getElementById('stage'), scene=new THREE.Scene();
+scene.background=new THREE.Color(0x100d1c);
+const camera=new THREE.PerspectiveCamera(30,1,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xf5e7ff,0x26152e,2.1));
+const key=new THREE.DirectionalLight(0xffe8dc,2.8);key.position.set(3,5,6);scene.add(key);
+const rim=new THREE.DirectionalLight(0x9b62ff,2);rim.position.set(-4,3,-3);scene.add(rim);
+const fill=new THREE.PointLight(0x5c8dff,1.1,12);fill.position.set(2,2,3);scene.add(fill);
+const avatar=new THREE.Group();scene.add(avatar);
+const M=(c,r=.65,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:metal});
+const skin=M(0xd99b7d),skinLight=M(0xe8b29a),hair=M(0x17111e),hairGlow=M(0x33223d);
+const gold=M(0xe8c16f,.3,.65),white=M(0xfff5ee),iris=M(0x39251f),pupil=M(0x130e12),lip=M(0xb95f70),blush=M(0xd98785);
+function ell(parent,material,x,y,z,sx,sy,sz){const o=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o}
+function link(parent,material,a,b,r1,r2){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),24),material);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(o);return o}
+function ring(parent,material,x,y,z,R,t){const o=new THREE.Mesh(new THREE.TorusGeometry(R,t,12,48),material);o.position.set(x,y,z);parent.add(o);return o}
+
+// Stable face, hair and headset group: outfits never modify this group.
+const identity=new THREE.Group();avatar.add(identity);
+// Head and neck
+ell(identity,skin,0,2.62,0,.25,.34,.22);
+ell(identity,skinLight,0,2.67,.035,.235,.315,.205);
+ell(identity,skin,0,2.34,0,.105,.19,.11);
+// Hair cap, long back hair, side locks and fringe
+ell(identity,hair,0,2.91,-.075,.275,.245,.235);
+ell(identity,hair,0,2.63,-.16,.245,.43,.14);
+ell(identity,hair,-.235,2.48,-.075,.09,.51,.12);
+ell(identity,hair,.235,2.48,-.075,.09,.51,.12);
+ell(identity,hair,-.29,2.02,-.13,.12,.63,.13);
+ell(identity,hair,.29,2.02,-.13,.12,.63,.13);
+ell(identity,hairGlow,-.12,3.08,.02,.10,.045,.025);
+ell(identity,hairGlow,.09,3.08,.02,.10,.045,.025);
+ell(identity,hair,0,2.91,.16,.23,.11,.075);
+ell(identity,hair,-.14,2.86,.17,.11,.12,.06);
+ell(identity,hair,.14,2.86,.17,.11,.12,.06);
+// Face details
+const eyes=[];
+for(const x of [-.095,.095]){
+  ell(identity,white,x,2.69,.218,.061,.043,.024);
+  const ir=ell(identity,iris,x,2.69,.24,.027,.032,.012);
+  ell(identity,pupil,x,2.69,.251,.014,.021,.007);
+  ell(identity,white,x-.009,2.704,.258,.008,.009,.004);
+  const brow=ell(identity,hair,x,2.775,.205,.068,.013,.014);brow.rotation.z=x<0?.13:-.13;
+  ell(identity,blush,x*1.8,2.57,.195,.045,.023,.012);
+  eyes.push({eye:identity.children[identity.children.length-7],iris:ir});
+}
+ell(identity,skin,0,2.60,.235,.024,.052,.026);
+ell(identity,lip,0,2.505,.218,.057,.019,.014);
+ell(identity,skinLight,0,2.526,.222,.045,.009,.012);
+ell(identity,M(0x9b1d43),0,2.82,.22,.018,.026,.01);
+// Headset ear cups, headband and mic
+const headset=M(0x171a2d,.35,.55),neon=M(0x9b54ff,.25,.45);
+ell(identity,headset,-.285,2.63,.005,.075,.19,.10);
+ell(identity,headset,.285,2.63,.005,.075,.19,.10);
+ell(identity,neon,-.292,2.63,.095,.025,.085,.012);
+ell(identity,neon,.292,2.63,.095,.025,.085,.012);
+const band=new THREE.Mesh(new THREE.TorusGeometry(.285,.035,12,48,Math.PI),headset);band.position.set(0,2.88,-.06);band.rotation.z=Math.PI;identity.add(band);
+link(identity,headset,[-.27,2.48,.09],[-.04,2.39,.22],.014,.014);
+ell(identity,headset,-.025,2.39,.22,.055,.025,.035);
+// Jhumka earrings
+for(const x of [-.27,.27]){ell(identity,gold,x,2.49,.02,.03,.035,.025);ell(identity,gold,x,2.42,.035,.026,.05,.025)}
+
+// Outfit group is replaced when a dress button is tapped.
+let outfit=new THREE.Group();avatar.add(outfit);
+function makeOutfit(kind){
+  avatar.remove(outfit);outfit=new THREE.Group();avatar.add(outfit);
+  const purple=M(0x30124f),purpleHi=M(0x54208b),teal=M(0x087b78),pink=M(0xd94f8d),navy=M(0x27334c),cream=M(0xe4d7c5);
+  const top=kind==='indian'?teal:(kind==='african'?M(0xc44732):M(0x315b9b));
+  const accent=kind==='indian'?pink:(kind==='african'?M(0xf0bd45):M(0xe8edf7));
+  // torso, waist and hem
+  ell(outfit,top,0,1.78,0,.39,.57,.235);
+  ell(outfit,top,0,1.39,0,.43,.23,.25);
+  // arms and hands
+  link(outfit,top,[-.34,2.08,0],[-.52,1.69,.015],.14,.105);
+  link(outfit,skinLight,[-.52,1.69,.015],[-.62,1.12,.10],.08,.06);
+  link(outfit,top,[.34,2.08,0],[.52,1.69,.015],.14,.105);
+  link(outfit,skinLight,[.52,1.69,.015],[.62,1.12,.10],.08,.06);
+  ell(outfit,skinLight,-.62,1.05,.12,.075,.11,.065);ell(outfit,skinLight,.62,1.05,.12,.075,.11,.065);
+  // lower garment and shoes
+  const lower=kind==='indian'?teal:(kind==='african'?M(0x183f38):M(0x263b70));
+  link(outfit,lower,[-.18,1.24,0],[-.22,.30,0],.14,.10);
+  link(outfit,lower,[.18,1.24,0],[.22,.30,0],.14,.10);
+  ell(outfit,headset,-.23,.15,.10,.16,.07,.25);ell(outfit,headset,.23,.15,.10,.16,.07,.25);
+  if(kind==='indian'){
+    // Indian salwar suit with pink dupatta and gold detailing
+    const scarf=ell(outfit,pink,-.27,1.82,.21,.12,.48,.06);scarf.rotation.z=-.18;
+    const scarf2=ell(outfit,pink,.27,1.82,.21,.12,.48,.06);scarf2.rotation.z=.18;
+    ring(outfit,gold,0,2.28,.14,.18,.015);
+    ell(outfit,gold,0,2.08,.22,.035,.05,.02);
+    for(const x of [-.62,.62])for(let i=0;i<3;i++)ring(outfit,gold,x,1.12+i*.035,.11,.07,.009);
+    for(const y of [1.55,1.75,1.95])for(const x of [-.19,.19])ell(outfit,gold,x,y,.23,.018,.025,.009);
+  }else if(kind==='african'){
+    // African-inspired colorful dress with geometric beadwork
+    ell(outfit,top,0,1.55,.015,.49,.38,.27);
+    ell(outfit,accent,0,1.88,.245,.20,.16,.025);
+    for(let y=1.28;y<2.05;y+=.13){
+      for(const x of [-.28,-.14,0,.14,.28]){
+        ell(outfit,y%0.26<.13?M(0xf2c14e):M(0x183f38),x,y,.265,.025,.035,.012);
+      }
+    }
+    ell(outfit,M(0xd64b35),0,3.02,-.08,.28,.09,.22);
+    ell(outfit,M(0xf2c14e),0,3.08,-.06,.12,.10,.12);
+    ring(outfit,gold,0,2.28,.14,.18,.015);
+  }else{
+    // Russian-inspired blue dress with white fur trim and embroidery
+    const fur=M(0xf3f0eb);
+    ell(outfit,top,0,1.55,.015,.49,.38,.27);
+    ell(outfit,fur,0,2.15,.205,.25,.09,.035);
+    ell(outfit,fur,0,1.36,.245,.43,.055,.025);
+    for(const x of [-.20,-.10,0,.10,.20]){
+      ell(outfit,gold,x,1.78,.255,.018,.09,.012);
+      ell(outfit,fur,x,1.96,.255,.025,.025,.012);
+    }
+    ell(outfit,fur,0,2.28,.05,.22,.07,.12);
+    ell(outfit,top,0,3.02,-.08,.27,.12,.20);
+    ell(outfit,fur,0,3.07,-.07,.28,.045,.21);
+    ell(outfit,gold,0,2.98,.12,.045,.045,.025);
+  }
+}
+makeOutfit('indian');
+document.querySelectorAll('button[data-dress]').forEach(btn=>btn.addEventListener('click',()=>{
+  makeOutfit(btn.dataset.dress);
+  document.querySelectorAll('button[data-dress]').forEach(b=>b.classList.toggle('active',b===btn));
+}));
+function resize(){
+ const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
+ camera.aspect=w/h;
+ const vf=THREE.MathUtils.degToRad(camera.fov);
+ const hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
+ const d=Math.max(1.62/Math.tan(vf/2),.78/Math.tan(hf/2),7.3)*1.15;
+ camera.position.set(0,1.65,d);camera.lookAt(0,1.65,0);
+ camera.updateProjectionMatrix();renderer.setSize(w,h);
+}
+new ResizeObserver(resize).observe(stage);resize();
+let blink=0,nextBlink=2.5;
+let spinRemaining=0;
+let spinSpeed=0;
+function ghumo(){
+  // One complete, smooth 360-degree turn reveals front, both sides and back.
+  spinRemaining=Math.PI*2;
+  spinSpeed=(Math.PI*2)/2.8;
+}
+document.getElementById('spinBtn').addEventListener('click',ghumo);
+// Android can call this function after speech recognition hears “ghumo”.
+window.ghumo=ghumo;
+window.onShannuCommand=(command)=>{if(String(command).toLowerCase().includes('ghumo'))ghumo();};
+function animate(){
+ requestAnimationFrame(animate);const t=performance.now()/1000;
+ avatar.position.y=.012*Math.sin(t*1.5);
+ if(spinRemaining>0){const step=Math.min(spinRemaining,spinSpeed/60);avatar.rotation.y+=step;spinRemaining-=step;}else{avatar.rotation.y=.035*Math.sin(t*.5);}
+ if(t>nextBlink){blink=.16;nextBlink=t+2.7+Math.random()*2;}
+ if(blink>0){const s=Math.max(.12,blink/.16);for(const e of eyes){e.eye.scale.y=.043*s;e.iris.scale.y=.032*s;}blink-=.025;}
+ else for(const e of eyes){e.eye.scale.y=.043;e.iris.scale.y=.032;}
+ renderer.render(scene,camera);
+}
+animate();
+window.setTalking=()=>{};
+</script>
+</body>
+</html>

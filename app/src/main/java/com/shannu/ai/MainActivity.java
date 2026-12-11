@@ -42,28 +42,14 @@ public class MainActivity extends Activity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(Color.rgb(20, 16, 38));
+        getWindow().setFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN,
+                android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().setNavigationBarColor(Color.BLACK);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(16, 16, 16, 12);
+        root.setPadding(4, 4, 4, 4);
         root.setBackgroundColor(Color.rgb(18, 15, 32));
-
-        TextView title = new TextView(this);
-        title.setText("✦ SHANNU AI");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(27);
-        title.setGravity(Gravity.CENTER);
-        title.setPadding(0, 16, 0, 8);
-        root.addView(title);
-
-        TextView subtitle = new TextView(this);
-        subtitle.setText("Your Hindi AI Assistant");
-        subtitle.setTextColor(Color.rgb(190, 175, 235));
-        subtitle.setTextSize(15);
-        subtitle.setGravity(Gravity.CENTER);
-        root.addView(subtitle);
 
         avatarView = new WebView(this);
         avatarView.setBackgroundColor(Color.rgb(18, 15, 32));
@@ -74,8 +60,9 @@ public class MainActivity extends Activity {
         webSettings.setAllowContentAccess(true);
         avatarView.setWebChromeClient(new android.webkit.WebChromeClient());
         avatarView.addJavascriptInterface(new AvatarBridge(), "ShannuBridge");
-        root.addView(avatarView, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(330)));
+        LinearLayout.LayoutParams avatarParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 6f);
+        root.addView(avatarView, avatarParams);
         avatarView.loadUrl("file:///android_asset/avatar.html");
 
         scroll = new ScrollView(this);
@@ -85,7 +72,7 @@ public class MainActivity extends Activity {
         messages.setPadding(0, 20, 0, 12);
         scroll.addView(messages);
         root.addView(scroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 2f));
 
         addMessage("Namaste! Main Shannu AI hoon. Aapka swagat hai!", false);
 
@@ -99,19 +86,19 @@ public class MainActivity extends Activity {
         input.setHintTextColor(Color.LTGRAY);
         input.setTextSize(16);
         input.setImeOptions(EditorInfo.IME_ACTION_SEND);
-        input.setPadding(10, 5, 10, 5);
-        bar.addView(input, new LinearLayout.LayoutParams(0, 55, 1));
+        input.setPadding(10, 4, 10, 4);
+        bar.addView(input, new LinearLayout.LayoutParams(0, 46, 1));
 
         send = new Button(this);
         send.setText("SEND");
         bar.addView(send, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, 55));
+                ViewGroup.LayoutParams.WRAP_CONTENT, 46));
         root.addView(bar);
 
         Button voice = new Button(this);
         voice.setText("TEST HINDI VOICE");
         root.addView(voice, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                ViewGroup.LayoutParams.MATCH_PARENT, 42));
         setContentView(root);
 
         tts = new TextToSpeech(this, status -> {
