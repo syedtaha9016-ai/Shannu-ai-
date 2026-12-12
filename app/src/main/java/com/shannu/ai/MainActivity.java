@@ -1,6 +1,8 @@
 package com.shannu.ai;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.view.Gravity;
@@ -43,6 +45,7 @@ public class MainActivity extends Activity {
     private TextView thinkingMessage;
     private WebView avatarView;
     private boolean ttsReady = false;
+    private SharedPreferences settings;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
             private static final String SERVER_URL = new String(new char[]{104,116,116,112,115,58,47,47,115,104,97,110,110,117,45,97,105,45,115,101,114,118,101,114,46,111,110,114,101,110,100,101,114,46,99,111,109}) + "/chat";
@@ -53,6 +56,7 @@ public class MainActivity extends Activity {
         getWindow().setFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().setNavigationBarColor(Color.BLACK);
+        settings = getSharedPreferences("shannu_settings", MODE_PRIVATE);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -119,16 +123,25 @@ public class MainActivity extends Activity {
         voice.setText("TEST HINDI VOICE");
         root.addView(voice, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 42));
+
+        Button settingsButton = new Button(this);
+        settingsButton.setText("⚙ SETTINGS");
+        root.addView(settingsButton, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 42));
+        settingsButton.setOnClickListener(v -> showSettings());
         setContentView(root);
 
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
-                int result = tts.setLanguage(new Locale("hi", "IN"));
+                String language = settings.getString("language", "Hindi");
+                int result = language.equals("English")
+                        ? tts.setLanguage(Locale.US)
+                        : tts.setLanguage(new Locale("hi", "IN"));
                 ttsReady = result != TextToSpeech.LANG_MISSING_DATA
                         && result != TextToSpeech.LANG_NOT_SUPPORTED;
                 if (ttsReady) {
-                    tts.setPitch(1.12f);
-                    tts.setSpeechRate(0.82f);
+                    tts.setPitch(settings.getFloat("pitch", 1.12f));
+                    tts.setSpeechRate(settings.getFloat("speed", 0.82f));
                 }
             }
         });
@@ -144,6 +157,94 @@ public class MainActivity extends Activity {
             return false;
         });
         voice.setOnClickListener(v -> speak("Namaste, main Shannu hoon."));
+    }
+
+
+    private void showSettings() {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(20), dp(12), dp(20), dp(8));
+
+        TextView styleLabel = new TextView(this);
+        styleLabel.setText("Assistant Personality");
+        styleLabel.setTextColor(Color.WHITE);
+        panel.addView(styleLabel);
+
+        Spinner styleSpinner = new Spinner(this);
+        String[] styles = {"Sweet Companion", "Helpful Assistant", "Study Coach"};
+        styleSpinner.setAdapter(new ArrayAdapter<String>(this,
+                android.R.layout.simple_spinner_dropdown_item, styles));
+        String savedStyle = settings.getString("style", styles[0]);
+        for (int i = 0; i < styles.length; i++) {
+            if (styles[i].equals(savedStyle)) styleSpinner.setSelection(i);
+        }
+        panel.addView(styleSpinner);
+
+        TextView languageLabel = new TextView(this);
+        languageLabel.setText("Voice Language");
+        languageLabel.setTextColor(Color.WHITE);
+        panel.addView(languageLabel);
+
+        Spinner languageSpinner = new Spinner(this);
+        String[] languages = {"Hindi", "English"};
+        languageSpinner.setAdapter(new ArrayAdapter<String>(this,
+                android.R.layout.simple_spinner_dropdown_item, languages));
+        languageSpinner.setSelection(
+                settings.getString("language", "Hindi").equals("English") ? 1 : 0);
+        panel.addView(languageSpinner);
+
+        TextView pitchLabel = new TextView(this);
+        pitchLabel.setText("Voice Pitch");
+        pitchLabel.setTextColor(Color.WHITE);
+        panel.addView(pitchLabel);
+
+        SeekBar pitchBar = new SeekBar(this);
+        pitchBar.setMax(20);
+        pitchBar.setProgress(Math.max(0, Math.min(20,
+                Math.round((settings.getFloat("pitch", 1.12f) - 0.7f) * 20))));
+        panel.addView(pitchBar);
+
+        TextView speedLabel = new TextView(this);
+        speedLabel.setText("Voice Speed");
+        speedLabel.setTextColor(Color.WHITE);
+        panel.addView(speedLabel);
+
+        SeekBar speedBar = new SeekBar(this);
+        speedBar.setMax(20);
+        speedBar.setProgress(Math.max(0, Math.min(20,
+                Math.round((settings.getFloat("speed", 0.82f) - 0.5f) * 20))));
+        panel.addView(speedBar);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Shannu AI Settings")
+                .setView(panel)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Save", (dialog, which) -> {
+                    float pitch = 0.7f + pitchBar.getProgress() * 0.05f;
+                    float speed = 0.5f + speedBar.getProgress() * 0.05f;
+
+                    settings.edit()
+                            .putString("style", styleSpinner.getSelectedItem().toString())
+                            .putString("language", languageSpinner.getSelectedItem().toString())
+                            .putFloat("pitch", pitch)
+                            .putFloat("speed", speed)
+                            .apply();
+
+                    if (tts != null && ttsReady) {
+                        String lang = languageSpinner.getSelectedItem().toString();
+                        int result = lang.equals("English")
+                                ? tts.setLanguage(Locale.US)
+                                : tts.setLanguage(new Locale("hi", "IN"));
+                        ttsReady = result != TextToSpeech.LANG_MISSING_DATA
+                                && result != TextToSpeech.LANG_NOT_SUPPORTED;
+                        if (ttsReady) {
+                            tts.setPitch(pitch);
+                            tts.setSpeechRate(speed);
+                        }
+                    }
+                    Toast.makeText(this, "Settings saved!", Toast.LENGTH_SHORT).show();
+                })
+                .show();
     }
 
     private void startHindiListening() {
