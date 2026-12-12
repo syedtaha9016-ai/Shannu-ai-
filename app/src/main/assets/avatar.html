@@ -110,12 +110,19 @@ function fitCamera(){
 
 resize3D();
 
+const animationClock=new THREE.Clock();
+let animationMixer=null;
 const loader=new THREE.GLTFLoader();
 
 loader.load(
-  'models/shannu_color.glb',
+  'models/shannu_color-rigged.glb',
   function(gltf){
     shannuModel=gltf.scene;
+if(gltf.animations && gltf.animations.length){
+  animationMixer=new THREE.AnimationMixer(shannuModel);
+  animationMixer.clipAction(gltf.animations[0]).play();
+  statusText.textContent="Shannu animation ready!";
+}
 
     // Original GLB materials aur textures ko change nahi karna.
     scene.add(shannuModel);
@@ -154,6 +161,7 @@ function animate3D(){
     spinRemaining-=step;
   }
 
+  if(animationMixer) animationMixer.update(animationClock.getDelta());
   renderer.render(scene,camera);
 }
 
