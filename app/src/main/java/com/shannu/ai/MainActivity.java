@@ -167,7 +167,7 @@ public class MainActivity extends Activity {
             }
             return false;
         });
-        voice.setOnClickListener(v -> speak("Namaste, main Shannu hoon."));
+
     }
 
 
