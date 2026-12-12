@@ -11,6 +11,12 @@ import android.webkit.JavascriptInterface;
 import android.view.inputmethod.EditorInfo;
 import android.widget.*;
 import android.speech.tts.TextToSpeech;
+import android.speech.RecognizerIntent;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.Manifest;
+import android.app.Activity;
+
 
 import org.json.JSONObject;
 
@@ -32,6 +38,8 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private ScrollView scroll;
     private Button send;
+    private Button mic;
+    private static final int SPEECH_REQUEST = 101;
     private TextView thinkingMessage;
     private WebView avatarView;
     private boolean ttsReady = false;
@@ -96,6 +104,11 @@ public class MainActivity extends Activity {
         input.setPadding(10, 4, 10, 4);
         bar.addView(input, new LinearLayout.LayoutParams(0, 46, 1));
 
+        mic = new Button(this);
+        mic.setText("🎤");
+        bar.addView(mic, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, 46));
+
         send = new Button(this);
         send.setText("SEND");
         bar.addView(send, new LinearLayout.LayoutParams(
@@ -114,11 +127,13 @@ public class MainActivity extends Activity {
                 ttsReady = result != TextToSpeech.LANG_MISSING_DATA
                         && result != TextToSpeech.LANG_NOT_SUPPORTED;
                 if (ttsReady) {
-                    tts.setPitch(1.05f);
-                    tts.setSpeechRate(0.92f);
+                    tts.setPitch(1.12f);
+                    tts.setSpeechRate(0.82f);
                 }
             }
         });
+
+        mic.setOnClickListener(v -> startHindiListening());
 
         send.setOnClickListener(v -> sendMessage());
         input.setOnEditorActionListener((v, actionId, event) -> {
@@ -129,6 +144,58 @@ public class MainActivity extends Activity {
             return false;
         });
         voice.setOnClickListener(v -> speak("Namaste, main Shannu hoon."));
+    }
+
+    private void startHindiListening() {
+        if (android.os.Build.VERSION.SDK_INT >= 23 &&
+                checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                    new String[]{Manifest.permission.RECORD_AUDIO}, 102);
+            return;
+        }
+
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN");
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "hi-IN");
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Shannu se Hindi mein boliye");
+
+        try {
+            startActivityForResult(intent, SPEECH_REQUEST);
+        } catch (Exception e) {
+            Toast.makeText(this, "Speech recognition service available nahi hai",
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                           int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 102 && grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            startHindiListening();
+        } else if (requestCode == 102) {
+            Toast.makeText(this, "Microphone permission zaroori hai",
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == SPEECH_REQUEST && resultCode == RESULT_OK && data != null) {
+            java.util.ArrayList<String> results =
+                    data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+
+            if (results != null && !results.isEmpty()) {
+                input.setText(results.get(0));
+                input.setSelection(input.getText().length());
+            }
+        }
     }
 
     private int dp(int value) {
