@@ -1,81 +1,163 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Shannu AI</title><style>
-:root{--bg:#100b20;--panel:#1d1433;--line:#9460d5;--pink:#d34be8;--text:#f7efff;--muted:#c5b7df}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#38205b 0,#171027 48%,#0d0918 100%);color:var(--text);font-family:Arial,sans-serif}.app{max-width:720px;margin:auto;padding:18px 14px 28px}.head{text-align:center;padding:8px 0 14px}.head h1{margin:0;font-size:30px;letter-spacing:2px}.head p{margin:7px 0;color:#cbb8f5;font-size:16px}.stage{display:flex;justify-content:center;align-items:center;min-height:440px;max-height:66vh;overflow:hidden;border:1px solid #7045a8;border-radius:22px;background:linear-gradient(145deg,#2c1b48,#171027);box-shadow:0 0 25px #9b4cff35}.avatar{height:min(62vh,560px);width:100%;object-fit:contain;object-position:center bottom;transition:transform .55s,opacity .2s;filter:drop-shadow(0 12px 18px #0008)}.tools{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:20px;background:#1b1230eF;box-shadow:0 0 18px #a34dff20}.tools h2{font-size:17px;margin:0 0 12px;letter-spacing:.5px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tab,.action{border:1px solid #9864d6;border-radius:14px;background:#2c1d49;color:white;padding:13px 8px;font-weight:700;font-size:15px}.tab.active,.action.primary{background:linear-gradient(100deg,#7130c5,#b13ec8);box-shadow:0 0 16px #be52ff70}.search{display:flex;gap:8px;margin-top:12px}.search input{min-width:0;flex:1;background:#110b20;color:white;border:1px solid #8153bb;border-radius:12px;padding:13px;font-size:15px}.search button{border:0;border-radius:12px;background:#56318c;color:white;padding:0 14px;font-weight:bold}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.note{font-size:12px;line-height:1.45;color:var(--muted);margin:12px 2px 0}.status{text-align:center;color:#d8c4f6;font-size:13px;margin-top:9px}@media(max-height:760px){.stage{min-height:330px}.avatar{height:50vh}} 
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Shannu AI</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;width:100%;margin:0;overflow:hidden}
+body{background:#100b20;color:#fff;font-family:Arial,sans-serif}
+.app{height:100%;width:100%;padding:4px 8px;display:flex;flex-direction:column;gap:5px}
+.head{text-align:center;flex:0 0 auto;padding:2px}
+.head h1{font-size:20px;letter-spacing:1px;margin:0}
+.head p{font-size:11px;margin:2px 0;color:#d8c4f6}
+.stage{position:relative;flex:1;min-height:0;width:100%;overflow:hidden;border:2px solid #a76ce8;border-radius:14px;background:linear-gradient(rgba(20,10,30,.15),rgba(20,10,30,.15)),url('living_room_bg.png') center/cover no-repeat;box-shadow:0 0 25px #9b4cff55}
+#avatar3d{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+#avatar3d canvas{display:block;width:100%;height:100%}
+.status{position:absolute;z-index:3;bottom:8px;left:8px;right:8px;text-align:center;color:#fff;font-size:12px;text-shadow:0 1px 4px #000;background:#160c27a8;padding:5px;border-radius:8px}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="head">
+<h1>✦ SHANNU AI</h1>
+<p>Your Hindi AI Assistant</p>
+</header>
+<section class="stage">
+<div id="avatar3d"></div>
+<div class="status" id="status">Shannu ko load kiya ja raha hai...</div>
+</section>
+</main>
 
-/* Compact full-screen layout for the Android app */
-html,body{height:100%;width:100%;overflow:hidden}
-body{margin:0}
-.app{height:100%;min-height:0;max-width:none;margin:0;padding:4px 8px;display:flex;flex-direction:column;gap:5px;overflow:hidden}
-.head{flex:0 0 auto;text-align:center;padding:1px 0 3px}
-.head h1{font-size:20px;letter-spacing:1px}
-.head p{font-size:11px;margin:2px 0}
-.stage{flex:1 1 auto;min-height:0;max-height:none;width:100%;border-radius:14px}
-.avatar{height:100%;max-height:100%;width:100%;object-fit:contain;object-position:center center}
-.tools{flex:0 0 auto;margin:0;padding:7px 8px;border-radius:14px}
-.tools h2{font-size:13px;margin:0 0 6px}
-.tabs{gap:6px}
-.tab,.action{padding:7px 5px;font-size:12px;border-radius:10px}
-.search{gap:6px;margin-top:6px}
-.search input{padding:8px;font-size:13px;border-radius:9px}
-.search button{padding:0 10px;font-size:11px;border-radius:9px}
-.actions{gap:6px;margin-top:6px}
-.status{font-size:11px;margin-top:5px}
-.note{display:none}
-
-
-/* Cozy living room home background */
-.stage{background-color:#30233c;background-image:linear-gradient(rgba(20,10,30,.15),rgba(20,10,30,.15)),url('living_room_bg.png');background-size:cover;background-position:center;background-repeat:no-repeat;border:2px solid #a76ce8;box-shadow:0 0 25px #9b4cff55}
-
-#avatar3d{position:absolute;inset:0;width:100%;height:100%;z-index:2}#avatar3d canvas{display:block;width:100%;height:100%}.stage{position:relative}
-</style></head><body><main class="app"><header class="head"><h1>✦ SHANNU AI</h1><p>Your Hindi AI Assistant</p></header><section class="stage"><img id="avatar" class="avatar" alt="Shannu realistic avatar" style="display:none"><div id="avatar3d"></div></section></main><script src="vendor/three.min.js"></script>
+<script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script>
 const holder=document.getElementById('avatar3d');
+const statusText=document.getElementById('status');
+
 let shannuModel=null;
 let spinRemaining=0;
+let isTalking=false;
+
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(35,1,0.01,100);
-camera.position.set(0,0.5,3.5);
-const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+const renderer=new THREE.WebGLRenderer({
+  alpha:true,
+  antialias:true
+});
+
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.setClearColor(0x000000,0);
 holder.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x665577,2));
-const keyLight=new THREE.DirectionalLight(0xffffff,2);
+
+// Neutral lighting: model ke original colors ko preserve karegi.
+scene.add(new THREE.HemisphereLight(0xffffff,0x777777,1.8));
+
+const keyLight=new THREE.DirectionalLight(0xffffff,2.0);
 keyLight.position.set(2,4,5);
 scene.add(keyLight);
+
+const fillLight=new THREE.DirectionalLight(0xffffff,0.8);
+fillLight.position.set(-3,2,-2);
+scene.add(fillLight);
+
 function resize3D(){
- const w=holder.clientWidth||320;
- const h=holder.clientHeight||440;
- renderer.setSize(w,h);
- camera.aspect=w/h;
- camera.updateProjectionMatrix();
+  const w=holder.clientWidth||320;
+  const h=holder.clientHeight||440;
+  renderer.setSize(w,h);
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+  if(shannuModel) fitCamera();
 }
+
 window.addEventListener('resize',resize3D);
-resize3D();
-const shannuLoader=new THREE.GLTFLoader();
-shannuLoader.load('models/shannu.glb',function(gltf){
- shannuModel=gltf.scene;
- const box=new THREE.Box3().setFromObject(shannuModel);
- const size=box.getSize(new THREE.Vector3());
- const center=box.getCenter(new THREE.Vector3());
- shannuModel.position.sub(center);
- const maxDim=Math.max(size.x,size.y,size.z);
- if(maxDim>0) shannuModel.scale.setScalar(2/maxDim);
- scene.add(shannuModel);
- document.getElementById('status').textContent='Shannu 3D model loaded';
-},undefined,function(error){
- console.error(error);
- document.getElementById('status').textContent='3D model load nahi hua. File check karein.';
-});
-function animate3D(){
- requestAnimationFrame(animate3D);
- if(shannuModel&&spinRemaining>0){
-  const step=Math.min(spinRemaining,0.07);
-  shannuModel.rotation.y+=step;
-  spinRemaining-=step;
- }
- renderer.render(scene,camera);
+
+function fitCamera(){
+  if(!shannuModel)return;
+
+  const box=new THREE.Box3().setFromObject(shannuModel);
+  const size=box.getSize(new THREE.Vector3());
+  const center=box.getCenter(new THREE.Vector3());
+
+  const height=size.y||1;
+  const width=size.x||1;
+  const depth=size.z||0.5;
+
+  // Model ko center karke full body frame karna.
+  shannuModel.position.sub(center);
+
+  const targetHeight=1.8;
+  shannuModel.scale.setScalar(targetHeight/height);
+
+  const scaledWidth=width*targetHeight/height;
+  const scaledDepth=depth*targetHeight/height;
+
+  const vFov=THREE.MathUtils.degToRad(camera.fov);
+  const hFov=2*Math.atan(Math.tan(vFov/2)*camera.aspect);
+
+  const distance=Math.max(
+    targetHeight/(2*Math.tan(vFov/2)),
+    scaledWidth/(2*Math.tan(hFov/2))
+  )*1.18+scaledDepth/2;
+
+  camera.position.set(0,0,distance);
+  camera.lookAt(0,0,0);
+  camera.near=0.01;
+  camera.far=100;
+  camera.updateProjectionMatrix();
 }
+
+resize3D();
+
+const loader=new THREE.GLTFLoader();
+
+loader.load(
+  'models/shannu_color.glb',
+  function(gltf){
+    shannuModel=gltf.scene;
+
+    // Original GLB materials aur textures ko change nahi karna.
+    scene.add(shannuModel);
+
+    fitCamera();
+    statusText.textContent='Shannu AI ready!';
+  },
+  function(xhr){
+    if(xhr.total){
+      const percent=Math.round(xhr.loaded/xhr.total*100);
+      statusText.textContent='Shannu loading... '+percent+'%';
+    }
+  },
+  function(error){
+    console.error('Shannu GLB error:',error);
+    statusText.textContent='Model load nahi hua. File check karein.';
+  }
+);
+
+// Java Activity ke liye talking bridge.
+window.setTalking=function(value){
+  isTalking=!!value;
+};
+
+// Java Activity ke liye optional rotation.
+window.spinShannu=function(){
+  spinRemaining=6.28;
+};
+
+function animate3D(){
+  requestAnimationFrame(animate3D);
+
+  if(shannuModel&&spinRemaining>0){
+    const step=Math.min(spinRemaining,0.035);
+    shannuModel.rotation.y+=step;
+    spinRemaining-=step;
+  }
+
+  renderer.render(scene,camera);
+}
+
 animate3D();
 </script>
-</body></html>
+</body>
+</html>
