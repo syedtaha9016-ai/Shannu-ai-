@@ -194,6 +194,7 @@ public class MainActivity extends Activity {
             if (results != null && !results.isEmpty()) {
                 input.setText(results.get(0));
                 input.setSelection(input.getText().length());
+                sendMessage();
             }
         }
     }
