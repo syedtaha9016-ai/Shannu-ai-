@@ -175,15 +175,15 @@ function animate3D(){
 
   const t=animationClock.getElapsedTime();
   if(gentleBones.Head){
-    gentleBones.Head.bone.rotation.x=gentleBones.Head.x+Math.sin(t*0.8)*0.018;
-    gentleBones.Head.bone.rotation.y=gentleBones.Head.y+Math.sin(t*0.55)*0.025;
+    gentleBones.Head.bone.rotation.x=gentleBones.Head.x+Math.sin(t*0.8)*0.06;
+    gentleBones.Head.bone.rotation.y=gentleBones.Head.y+Math.sin(t*0.55)*0.08;
   }
   if(gentleBones.Neck){
-    gentleBones.Neck.bone.rotation.y=gentleBones.Neck.y+Math.sin(t*0.55)*0.012;
+    gentleBones.Neck.bone.rotation.y=gentleBones.Neck.y+Math.sin(t*0.55)*0.035;
   }
   ["Spine","Spine1","Spine2"].forEach(function(name,i){
     const b=gentleBones[name];
-    if(b)b.bone.rotation.x=b.x+Math.sin(t*1.1)*0.006;
+    if(b)b.bone.rotation.x=b.x+Math.sin(t*1.1)*0.018;
   });
   renderer.render(scene,camera);
 }
