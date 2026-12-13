@@ -112,12 +112,24 @@ resize3D();
 
 const animationClock=new THREE.Clock();
 let animationMixer=null;
+const gentleBones={};
 const loader=new THREE.GLTFLoader();
 
 loader.load(
   'models/shannu_color-rigged.glb',
   function(gltf){
     shannuModel=gltf.scene;
+shannuModel.traverse(function(bone){
+  if(!bone.isBone)return;
+  if(["Head","Neck","Spine","Spine1","Spine2"].includes(bone.name)){
+    gentleBones[bone.name]={
+      bone:bone,
+      x:bone.rotation.x,
+      y:bone.rotation.y,
+      z:bone.rotation.z
+    };
+  }
+});
 if(gltf.animations && gltf.animations.length){
   animationMixer=new THREE.AnimationMixer(shannuModel);
   animationMixer.clipAction(gltf.animations[0]).play();
@@ -161,7 +173,18 @@ function animate3D(){
     spinRemaining-=step;
   }
 
-  // Animation temporarily paused for leg testing.
+  const t=animationClock.getElapsedTime();
+  if(gentleBones.Head){
+    gentleBones.Head.bone.rotation.x=gentleBones.Head.x+Math.sin(t*0.8)*0.018;
+    gentleBones.Head.bone.rotation.y=gentleBones.Head.y+Math.sin(t*0.55)*0.025;
+  }
+  if(gentleBones.Neck){
+    gentleBones.Neck.bone.rotation.y=gentleBones.Neck.y+Math.sin(t*0.55)*0.012;
+  }
+  ["Spine","Spine1","Spine2"].forEach(function(name,i){
+    const b=gentleBones[name];
+    if(b)b.bone.rotation.x=b.x+Math.sin(t*1.1)*0.006;
+  });
   renderer.render(scene,camera);
 }
 
