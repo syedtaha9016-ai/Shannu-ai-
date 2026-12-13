@@ -161,7 +161,7 @@ function animate3D(){
     spinRemaining-=step;
   }
 
-  if(animationMixer) animationMixer.update(animationClock.getDelta());
+  // Animation temporarily paused for leg testing.
   renderer.render(scene,camera);
 }
 
