@@ -121,7 +121,7 @@ loader.load(
     shannuModel=gltf.scene;
 shannuModel.traverse(function(bone){
   if(!bone.isBone)return;
-  if(["Head","Neck","Spine","Spine1","Spine2"].includes(bone.name)){
+  if(["Head","Neck","Spine","Spine1","Spine2","Hips","LeftShoulder","RightShoulder","LeftArm","RightArm","LeftForeArm","RightForeArm","LeftHand","RightHand"].includes(bone.name)){
     gentleBones[bone.name]={
       bone:bone,
       x:bone.rotation.x,
@@ -174,19 +174,37 @@ function animate3D(){
   }
 
   const t=animationClock.getElapsedTime();
-  if(gentleBones.Head){
-    gentleBones.Head.bone.rotation.x=gentleBones.Head.x+Math.sin(t*0.8)*0.06;
-    gentleBones.Head.bone.rotation.y=gentleBones.Head.y+Math.sin(t*0.55)*0.08;
-  }
-  if(gentleBones.Neck){
-    gentleBones.Neck.bone.rotation.y=gentleBones.Neck.y+Math.sin(t*0.55)*0.035;
-  }
-  ["Spine","Spine1","Spine2"].forEach(function(name,i){
+
+  function move(name,axis,amount,speed){
     const b=gentleBones[name];
-    if(b)b.bone.rotation.x=b.x+Math.sin(t*1.1)*0.018;
-  });
+    if(b){
+      b.bone.rotation[axis]=b[axis]+Math.sin(t*speed)*amount;
+    }
+  }
+
+  move("Head","x",0.10,0.8);
+  move("Head","y",0.13,0.55);
+  move("Neck","y",0.05,0.55);
+
+  move("Spine","x",0.025,1.1);
+  move("Spine1","x",0.035,1.1);
+  move("Spine2","x",0.035,1.1);
+  move("Spine1","y",0.025,0.7);
+  move("Hips","y",0.015,0.7);
+
+  move("LeftShoulder","z",0.04,0.9);
+  move("RightShoulder","z",0.04,0.9);
+  move("LeftArm","z",0.035,0.8);
+  move("RightArm","z",0.035,0.8);
+
+  move("LeftForeArm","x",0.045,1.0);
+  move("RightForeArm","x",0.045,1.0);
+  move("LeftHand","z",0.05,1.2);
+  move("RightHand","z",0.05,1.2);
+
   renderer.render(scene,camera);
 }
+
 
 animate3D();
 </script>
