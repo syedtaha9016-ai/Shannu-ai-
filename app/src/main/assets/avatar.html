@@ -116,7 +116,7 @@ const gentleBones={};
 const loader=new THREE.GLTFLoader();
 
 loader.load(
-  'models/shannu_color-rigged.glb',
+  'models/shannu_new-rigged.glb',
   function(gltf){
     shannuModel=gltf.scene;
 shannuModel.traverse(function(bone){
@@ -173,7 +173,9 @@ function animate3D(){
     spinRemaining-=step;
   }
 
-  const t=animationClock.getElapsedTime();
+  const delta=animationClock.getDelta();
+if(animationMixer) animationMixer.update(delta);
+const t=animationClock.elapsedTime;
 
   function move(name,axis,amount,speed){
     const b=gentleBones[name];
@@ -182,6 +184,7 @@ function animate3D(){
     }
   }
 
+  if(!animationMixer){
   move("Head","x",0.10,0.8);
   move("Head","y",0.13,0.55);
   move("Neck","y",0.05,0.55);
@@ -201,6 +204,7 @@ function animate3D(){
   move("RightForeArm","x",0.045,1.0);
   move("LeftHand","z",0.05,1.2);
   move("RightHand","z",0.05,1.2);
+  }
 
   renderer.render(scene,camera);
 }
