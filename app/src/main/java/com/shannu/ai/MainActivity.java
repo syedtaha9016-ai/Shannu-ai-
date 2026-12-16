@@ -63,6 +63,7 @@ public class MainActivity extends Activity {
         LinearLayout overlay = new LinearLayout(this);
         overlay.setOrientation(LinearLayout.VERTICAL);
         overlay.setPadding(8, 8, 8, 8);
+        overlay.setElevation(20f);
 
 
 
@@ -95,7 +96,8 @@ public class MainActivity extends Activity {
         messages.setPadding(0, 20, 0, 12);
         scroll.addView(messages);
         overlay.addView(scroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                (int)(130 * getResources().getDisplayMetrics().density)));
 
         addMessage("Namaste! Main Shannu AI hoon. Aapka swagat hai!", false);
 
@@ -114,13 +116,20 @@ public class MainActivity extends Activity {
 
         mic = new Button(this);
         mic.setText("🎤");
+        mic.setTextSize(22);
+        mic.setMinWidth(0);
+        mic.setPadding(12, 0, 12, 0);
+        mic.setClickable(true);
+        mic.setFocusable(true);
         bar.addView(mic, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, 46));
+                56, 50));
 
         send = new Button(this);
         send.setText("SEND");
+        send.setMinWidth(0);
+        send.setPadding(10, 0, 10, 0);
         bar.addView(send, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, 46));
+                76, 50));
         overlay.addView(bar);
 
         LinearLayout header = new LinearLayout(this);
@@ -139,11 +148,18 @@ public class MainActivity extends Activity {
         settingsButton.setTextSize(20);
         settingsButton.setMinWidth(0);
         settingsButton.setPadding(8, 0, 8, 0);
+        settingsButton.setClickable(true);
+        settingsButton.setFocusable(true);
         header.addView(settingsButton, new LinearLayout.LayoutParams(
-                48, 44));
+                56, 50));
         settingsButton.setOnClickListener(v -> showSettings());
+        settingsButton.setEnabled(true);
+        settingsButton.setClickable(true);
 
         overlay.addView(header, 0);
+        View spacer = new View(this);
+        overlay.addView(spacer, 1, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         root.addView(overlay, new android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
@@ -165,6 +181,8 @@ public class MainActivity extends Activity {
         });
 
         mic.setOnClickListener(v -> startHindiListening());
+        mic.setEnabled(true);
+        mic.setClickable(true);
 
         send.setOnClickListener(v -> sendMessage());
         input.setOnEditorActionListener((v, actionId, event) -> {
