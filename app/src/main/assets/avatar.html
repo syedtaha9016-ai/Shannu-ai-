@@ -52,13 +52,13 @@ renderer.setClearColor(0x000000,0);
 holder.appendChild(renderer.domElement);
 
 // Neutral lighting: model ke original colors ko preserve karegi.
-scene.add(new THREE.HemisphereLight(0xffffff,0x777777,1.8));
+scene.add(new THREE.HemisphereLight(0xffffff,0x777777,1.0));
 
-const keyLight=new THREE.DirectionalLight(0xffffff,2.0);
+const keyLight=new THREE.DirectionalLight(0xffffff,1.0);
 keyLight.position.set(2,4,5);
 scene.add(keyLight);
 
-const fillLight=new THREE.DirectionalLight(0xffffff,0.8);
+const fillLight=new THREE.DirectionalLight(0xffffff,0.35);
 fillLight.position.set(-3,2,-2);
 scene.add(fillLight);
 
@@ -99,10 +99,10 @@ function fitCamera(){
   const distance=Math.max(
     targetHeight/(2*Math.tan(vFov/2)),
     scaledWidth/(2*Math.tan(hFov/2))
-  )*1.18+scaledDepth/2;
+  )*1.35+scaledDepth/2;
 
-  camera.position.set(0,0,distance);
-  camera.lookAt(0,0,0);
+  camera.position.set(0,0.25,distance);
+  camera.lookAt(0,0.25,0);
   camera.near=0.01;
   camera.far=100;
   camera.updateProjectionMatrix();
