@@ -58,13 +58,17 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.BLACK);
         settings = getSharedPreferences("shannu_settings", MODE_PRIVATE);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(4, 4, 4, 4);
-        root.setBackgroundColor(Color.rgb(18, 15, 32));
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.setBackgroundColor(Color.TRANSPARENT);
+        LinearLayout overlay = new LinearLayout(this);
+        overlay.setOrientation(LinearLayout.VERTICAL);
+        overlay.setPadding(8, 8, 8, 8);
+
+
+
 
         avatarView = new WebView(this);
-        avatarView.setBackgroundColor(Color.rgb(18, 15, 32));
+        avatarView.setBackgroundColor(Color.TRANSPARENT);
         WebSettings webSettings = avatarView.getSettings();
         webSettings.setJavaScriptEnabled(true);
         webSettings.setDomStorageEnabled(true);
@@ -79,9 +83,9 @@ public class MainActivity extends Activity {
     }
 });
         avatarView.addJavascriptInterface(new AvatarBridge(), "ShannuBridge");
-        LinearLayout.LayoutParams avatarParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 6f);
-        root.addView(avatarView, avatarParams);
+        root.addView(avatarView, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
         avatarView.loadUrl("file:///android_asset/avatar.html");
 
         scroll = new ScrollView(this);
@@ -90,8 +94,8 @@ public class MainActivity extends Activity {
         messages.setOrientation(LinearLayout.VERTICAL);
         messages.setPadding(0, 20, 0, 12);
         scroll.addView(messages);
-        root.addView(scroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 2f));
+        overlay.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         addMessage("Namaste! Main Shannu AI hoon. Aapka swagat hai!", false);
 
@@ -117,7 +121,7 @@ public class MainActivity extends Activity {
         send.setText("SEND");
         bar.addView(send, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, 46));
-        root.addView(bar);
+        overlay.addView(bar);
 
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
@@ -139,7 +143,10 @@ public class MainActivity extends Activity {
                 48, 44));
         settingsButton.setOnClickListener(v -> showSettings());
 
-        root.addView(header);
+        overlay.addView(header, 0);
+        root.addView(overlay, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
 
         tts = new TextToSpeech(this, status -> {
