@@ -42,7 +42,8 @@ public class MainActivity extends Activity {
     private ScrollView scroll;
     private Button send;
     private Button mic;
-    private static final int SPEECH_REQUEST = 101;
+    private android.speech.SpeechRecognizer speechRecognizer;
+    private LinearLayout chatBar;
     private TextView thinkingMessage;
     private WebView avatarView;
     private boolean ttsReady = false;
@@ -96,15 +97,14 @@ public class MainActivity extends Activity {
         messages.setOrientation(LinearLayout.VERTICAL);
         messages.setPadding(0, 20, 0, 12);
         scroll.addView(messages);
-        overlay.addView(scroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                (int)(130 * getResources().getDisplayMetrics().density)));
 
         addMessage("Namaste! Main Shannu AI hoon. Aapka swagat hai!", false);
 
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
+        chatBar = new LinearLayout(this);
+        chatBar.setOrientation(LinearLayout.HORIZONTAL);
+        chatBar.setGravity(Gravity.CENTER_VERTICAL);
+        chatBar.setPadding(dp(8), dp(8), dp(8), dp(8));
+
         input = new EditText(this);
         input.setSingleLine(true);
         input.setHint("Apna message likhiye...");
@@ -113,25 +113,26 @@ public class MainActivity extends Activity {
         input.setTextSize(16);
         input.setImeOptions(EditorInfo.IME_ACTION_SEND);
         input.setPadding(10, 4, 10, 4);
-        bar.addView(input, new LinearLayout.LayoutParams(0, 46, 1));
-
-        mic = new Button(this);
-        mic.setText("🎤");
-        mic.setTextSize(22);
-        mic.setMinWidth(0);
-        mic.setPadding(12, 0, 12, 0);
-        mic.setClickable(true);
-        mic.setFocusable(true);
-        bar.addView(mic, new LinearLayout.LayoutParams(
-                56, 50));
+        chatBar.addView(input, new LinearLayout.LayoutParams(0, dp(48), 1));
 
         send = new Button(this);
         send.setText("SEND");
         send.setMinWidth(0);
         send.setPadding(10, 0, 10, 0);
-        bar.addView(send, new LinearLayout.LayoutParams(
-                76, 50));
-        overlay.addView(bar);
+        chatBar.addView(send, new LinearLayout.LayoutParams(dp(76), dp(48)));
+
+        mic = new Button(this);
+        mic.setText("🎙");
+        mic.setTextSize(25);
+        mic.setTextColor(Color.WHITE);
+        mic.setAllCaps(false);
+        mic.setMinWidth(0);
+        mic.setBackground(new android.graphics.drawable.GradientDrawable());
+        ((android.graphics.drawable.GradientDrawable) mic.getBackground())
+                .setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        ((android.graphics.drawable.GradientDrawable) mic.getBackground())
+                .setColor(Color.rgb(125, 65, 190));
+        mic.setElevation(dp(6));
 
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
@@ -161,6 +162,28 @@ public class MainActivity extends Activity {
         View spacer = new View(this);
         overlay.addView(spacer, 1, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        LinearLayout mainControls = new LinearLayout(this);
+        mainControls.setGravity(Gravity.CENTER);
+        mainControls.setOrientation(LinearLayout.HORIZONTAL);
+        mainControls.setPadding(0, dp(8), 0, dp(8));
+
+        mainControls.addView(mic, new LinearLayout.LayoutParams(dp(64), dp(64)));
+
+        Button chatButton = new Button(this);
+        chatButton.setText("CHAT");
+        chatButton.setTextSize(16);
+        chatButton.setTextColor(Color.WHITE);
+        chatButton.setAllCaps(false);
+        chatButton.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(Color.rgb(105, 55, 160)));
+        LinearLayout.LayoutParams chatParams =
+                new LinearLayout.LayoutParams(dp(130), dp(52));
+        chatParams.setMargins(dp(18), 0, 0, 0);
+        mainControls.addView(chatButton, chatParams);
+        chatButton.setOnClickListener(v -> showChatScreen());
+
+        overlay.addView(mainControls);
         root.addView(overlay, new android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
@@ -181,7 +204,10 @@ public class MainActivity extends Activity {
             }
         });
 
-        mic.setOnClickListener(v -> startHindiListening());
+        mic.setOnClickListener(v -> {
+            showChatScreen();
+            startHindiListening();
+        });
         mic.setEnabled(true);
         mic.setClickable(true);
 
@@ -196,6 +222,52 @@ public class MainActivity extends Activity {
 
     }
 
+
+    private void showChatScreen() {
+        android.app.Dialog dialog = new android.app.Dialog(this);
+
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(12), dp(10), dp(12), dp(10));
+        page.setBackgroundColor(Color.rgb(18, 15, 32));
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView heading = new TextView(this);
+        heading.setText("✦ SHANNU AI CHAT");
+        heading.setTextColor(Color.WHITE);
+        heading.setTextSize(19);
+        header.addView(heading, new LinearLayout.LayoutParams(0, dp(52), 1));
+
+        Button close = new Button(this);
+        close.setText("CLOSE");
+        header.addView(close);
+        close.setOnClickListener(v -> dialog.dismiss());
+        page.addView(header);
+
+        if (scroll.getParent() instanceof ViewGroup) {
+            ((ViewGroup) scroll.getParent()).removeView(scroll);
+        }
+        if (chatBar.getParent() instanceof ViewGroup) {
+            ((ViewGroup) chatBar.getParent()).removeView(chatBar);
+        }
+
+        page.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+
+        page.addView(chatBar);
+        dialog.setContentView(page);
+        dialog.show();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setLayout(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT);
+            dialog.getWindow().setBackgroundDrawableResource(
+                    android.R.color.transparent);
+        }
+    }
 
     private void showSettings() {
         android.app.Dialog dialog = new android.app.Dialog(this);
@@ -341,17 +413,87 @@ public class MainActivity extends Activity {
             return;
         }
 
-        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN");
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "hi-IN");
-        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Shannu se Hindi mein boliye");
+        if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) {
+            Toast.makeText(this, "Speech recognition service available nahi hai",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
 
         try {
-            startActivityForResult(intent, SPEECH_REQUEST);
+            if (speechRecognizer == null) {
+                speechRecognizer =
+                        android.speech.SpeechRecognizer.createSpeechRecognizer(this);
+            }
+
+            speechRecognizer.setRecognitionListener(
+                    new android.speech.RecognitionListener() {
+                @Override
+                public void onReadyForSpeech(Bundle params) {
+                    runOnUiThread(() -> {
+                        if (mic != null) mic.setText("●");
+                        Toast.makeText(MainActivity.this,
+                                "Shannu sun rahi hai...", Toast.LENGTH_SHORT).show();
+                    });
+                }
+
+                @Override public void onBeginningOfSpeech() { }
+                @Override public void onRmsChanged(float rmsdB) { }
+                @Override public void onBufferReceived(byte[] buffer) { }
+
+                @Override
+                public void onEndOfSpeech() {
+                    runOnUiThread(() -> {
+                        if (mic != null) mic.setText("🎙");
+                    });
+                }
+
+                @Override
+                public void onError(int error) {
+                    runOnUiThread(() -> {
+                        if (mic != null) mic.setText("🎙");
+                        if (error != android.speech.SpeechRecognizer.ERROR_NO_MATCH
+                                && error != android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+                            Toast.makeText(MainActivity.this,
+                                    "Awaaz samajh nahi aayi. Dobara try karein.",
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }
+
+                @Override
+                public void onResults(Bundle results) {
+                    java.util.ArrayList<String> matches =
+                            results.getStringArrayList(
+                                    android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+
+                    runOnUiThread(() -> {
+                        if (mic != null) mic.setText("🎙");
+                        if (matches != null && !matches.isEmpty()
+                                && input != null && send != null) {
+                            input.setText(matches.get(0));
+                            input.setSelection(input.getText().length());
+                            sendMessage();
+                        }
+                    });
+                }
+
+                @Override public void onPartialResults(Bundle partialResults) { }
+                @Override public void onEvent(int eventType, Bundle params) { }
+            });
+
+            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN");
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "hi-IN");
+            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+
+            speechRecognizer.startListening(intent);
+
         } catch (Exception e) {
-            Toast.makeText(this, "Speech recognition service available nahi hai",
+            if (mic != null) mic.setText("🎙");
+            Toast.makeText(this, "Mic start nahi ho paya: " + e.getMessage(),
                     Toast.LENGTH_LONG).show();
         }
     }
@@ -366,22 +508,6 @@ public class MainActivity extends Activity {
         } else if (requestCode == 102) {
             Toast.makeText(this, "Microphone permission zaroori hai",
                     Toast.LENGTH_LONG).show();
-        }
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-
-        if (requestCode == SPEECH_REQUEST && resultCode == RESULT_OK && data != null) {
-            java.util.ArrayList<String> results =
-                    data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-
-            if (results != null && !results.isEmpty()) {
-                input.setText(results.get(0));
-                input.setSelection(input.getText().length());
-                sendMessage();
-            }
         }
     }
 
@@ -501,6 +627,11 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (speechRecognizer != null) {
+            speechRecognizer.cancel();
+            speechRecognizer.destroy();
+            speechRecognizer = null;
+        }
         if (avatarView != null) {
             avatarView.destroy();
             avatarView = null;
